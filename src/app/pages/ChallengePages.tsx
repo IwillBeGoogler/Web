@@ -8,7 +8,8 @@ import { useHead } from "@/shared/head";
 import { useT } from "@/shared/i18n";
 
 const Shell = ({ children }: { children: React.ReactNode }) => (
-  <main id="main" className="mx-auto max-w-feed px-4 py-8 pb-24 md:px-6">
+  // reading-glass: the text sits on a frosted panel, not straight on the sky
+  <main id="main" className="reading-glass mx-auto w-full max-w-feed px-4 py-8 md:px-8">
     {children}
   </main>
 );

@@ -57,7 +57,7 @@ export function ChallengePage({ id }: { id: number }) {
         {c.visibility === "private" ? ` · ${t("challenge.private")}` : ""}
       </p>
       <h1 className="mt-2 font-display text-[32px] leading-tight font-bold tracking-tight md:text-[42px]">{c.title}</h1>
-      {c.description ? <p className="mt-3 font-serif text-lg whitespace-pre-line text-muted">{c.description}</p> : null}
+      {c.description ? <p className="mt-3 font-serif text-lg leading-relaxed whitespace-pre-line">{c.description}</p> : null}
       {me?.id === c.user_id ? (
         <div className="mt-4 flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -112,14 +112,14 @@ export function ChallengePage({ id }: { id: number }) {
           </Button>
         </p>
       ) : null}
-      {me?.id === c.user_id && !s.ended ? <ReminderPanel challenge={c} /> : null}
-      {me?.id === c.user_id || c.is_following ? <TelegramPanel className="mt-4" /> : null}
       <section className="mt-8">
         <Heatmap challenge={c} />
         <p className="mt-2 font-mono text-[11px] text-muted">{t("challenge.rule")}</p>
       </section>
       {plan ? <PlanList challenge={c} plan={plan} /> : null}
-      {me?.id === c.user_id ? <PlanUpload challenge={c} /> : null}
+      {me?.id === c.user_id && !s.ended ? <ReminderPanel challenge={c} /> : null}
+      {me?.id === c.user_id || c.is_following ? <TelegramPanel className="mt-4" /> : null}
+      {me?.id === c.user_id && plan ? <PlanUpload challenge={c} days={plan.days} /> : null}
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">{t("challenge.stories")}</h2>
         {c.entries.length ? (
