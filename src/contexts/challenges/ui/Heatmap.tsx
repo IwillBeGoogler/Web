@@ -17,10 +17,7 @@ export function Heatmap({ challenge }: { challenge: ChallengeDetail }) {
   return (
     <ol aria-label={t("challenge.heatmap")} className="flex flex-wrap gap-1">
       {cells(challenge).map((c) => {
-        const label = [
-          t("challenge.cell", { n: c.n, date: c.date }),
-          c.entry ? c.entry.title : t(`challenge.state.${c.state as "today" | "missed" | "future"}`),
-        ].join(": ");
+        const label = [t("challenge.cell", { n: c.n, date: c.date }), c.entry ? c.entry.title : t(`challenge.state.${c.state}`)].join(": ");
         return (
           <li key={c.n}>
             {c.entry ? (

@@ -47,6 +47,9 @@ export const challengesRepository = {
   create: async (body: NewChallenge) => (await http("/challenges", { method: "POST", body, schema: dataEnvelope(challengeSchema) })).data,
   update: async (id: number, body: Omit<ChallengeInput, "days">) =>
     (await http(`/challenges/${id}`, { method: "PATCH", body, schema: dataEnvelope(challengeSchema) })).data,
+  /** The caller's own copy of a public challenge, starting today. */
+  copy: async (id: number, timezone: string) =>
+    (await http(`/challenges/${id}/copy`, { method: "POST", body: { timezone }, schema: dataEnvelope(challengeSchema) })).data,
   remove: (id: number) => http(`/challenges/${id}`, { method: "DELETE" }).then(done),
   setReminders: (id: number, body: ReminderSettings) => http(`/challenges/${id}`, { method: "PATCH", body }).then(done),
   follow: (id: number, on: boolean) => http(`/challenges/${id}/follow`, { method: on ? "POST" : "DELETE" }).then(done),

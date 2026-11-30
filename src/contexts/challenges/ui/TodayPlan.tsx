@@ -29,7 +29,7 @@ export function TodayPlan({ challenge: c, plan }: { challenge: ChallengeDetail; 
       <div className="mt-3">
         <PlanChecklist challenge={c} plan={plan} day={day} />
       </div>
-      {me ? null : <p className="mt-3 font-mono text-[11px] text-muted">{t("challenge.plan.signInToTick")}</p>}
+      <p className="mt-3 font-mono text-[11px] text-muted">{me ? (own ? t("challenge.plan.passRule") : null) : t("challenge.plan.signInToTick")}</p>
       {own ? (
         <Button asChild variant="accent" size="sm" className="mt-4">
           <Link to="/new-story">{t("challenge.plan.writeStory")}</Link>

@@ -187,6 +187,31 @@ describe("challenge plan", () => {
     await waitFor(() => expect(sent?.days.map((d) => d.day)).toEqual([2, 3]));
   });
 
+  it("marks a checklist day done and copies someone's challenge", async () => {
+    i18n.set("en");
+    signIn();
+    let copied: { timezone?: string } | undefined;
+    serve();
+    server.use(
+      http.get(api("/challenges/1"), () =>
+        HttpResponse.json({
+          data: { ...challenge, checked: ["2026-02-27"], copies: 2, copied_from: { id: 7, author: "b", title: "Origin" } },
+        }),
+      ),
+      http.post(api("/challenges/1/copy"), async ({ request }) => {
+        copied = (await request.json()) as typeof copied;
+        return HttpResponse.json({ data: { ...challenge, id: 2 } }, { status: 201 });
+      }),
+    );
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const { user } = await renderRouted(<ChallengePage id={1} />);
+    expect(await screen.findByRole("img", { name: "Day 1, 2026-02-27: done" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Copied from @b: Origin" })).toBeInTheDocument();
+    expect(screen.getByText(/Copies: 2/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy to my challenges" }));
+    await waitFor(() => expect(copied?.timezone).toBeTruthy());
+  });
+
   it("keeps the page when the plan fails", async () => {
     i18n.set("en");
     serve();

@@ -57,6 +57,13 @@ export function ChallengePage({ id }: { id: number }) {
         {c.visibility === "private" ? ` · ${t("challenge.private")}` : ""}
       </p>
       <h1 className="mt-2 font-display text-[32px] leading-tight font-bold tracking-tight md:text-[42px]">{c.title}</h1>
+      {c.copied_from ? (
+        <p className="mt-2 text-sm">
+          <Link to="/challenges/$id" params={{ id: String(c.copied_from.id) }} className="underline underline-offset-2">
+            {t("challenge.copiedFrom", { name: c.copied_from.author, title: c.copied_from.title })}
+          </Link>
+        </p>
+      ) : null}
       {c.description ? <p className="mt-3 font-serif text-lg leading-relaxed whitespace-pre-line">{c.description}</p> : null}
       {me?.id === c.user_id ? (
         <div className="mt-4 flex gap-2">

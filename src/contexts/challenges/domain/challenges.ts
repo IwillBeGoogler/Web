@@ -59,6 +59,11 @@ export const statsSchema = z.object({
 export const detailSchema = challengeSchema.extend({
   stats: statsSchema,
   entries: list(daySchema),
+  /** Dates passed by ticking the whole plan day. */
+  checked: list(z.string()),
+  /** The public challenge this one was copied from. */
+  copied_from: z.object({ id: z.number(), author: z.string(), title: z.string() }).optional(),
+  copies: z.number().default(0),
   followers: z.number().default(0),
   is_following: z.boolean().default(false),
   cheers_today: z.number().default(0),
@@ -124,14 +129,16 @@ export type Cell = { n: number; date: string; state: "done" | "missed" | "today"
 export function cells(c: ChallengeDetail): Cell[] {
   const done = new Map(c.entries.map((e) => [e.n, e]));
   const start = Date.parse(`${c.start_date}T00:00:00Z`);
+  const checked = new Set(c.checked);
   return Array.from({ length: c.days }, (_, i) => {
     const n = i + 1;
     const entry = done.get(n);
+    const date = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
     const past = c.stats.ended || (c.stats.today > 0 && n < c.stats.today);
     return {
       n,
-      date: new Date(start + i * 86_400_000).toISOString().slice(0, 10),
-      state: entry ? "done" : n === c.stats.today ? "today" : past ? "missed" : "future",
+      date,
+      state: entry || checked.has(date) ? "done" : n === c.stats.today ? "today" : past ? "missed" : "future",
       entry,
     };
   });

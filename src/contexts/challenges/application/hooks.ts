@@ -55,6 +55,10 @@ export function useChallengeMutations() {
       mutationFn: ({ id, body }: { id: number; body: ReminderSettings }) => challengesRepository.setReminders(id, body),
       onSettled: refresh,
     }),
+    copy: useMutation({
+      mutationFn: ({ id, timezone }: { id: number; timezone: string }) => challengesRepository.copy(id, timezone),
+      onSuccess: refresh,
+    }),
     follow: useMutation({
       mutationFn: ({ id, on }: { id: number; on: boolean }) => challengesRepository.follow(id, on),
       onSettled: refresh,
@@ -109,6 +113,7 @@ export function usePlanTick(id: number, own: boolean) {
     },
     // undo only this tick: others may still be in flight
     onError: (_, v) => apply(v, !v.done),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    // the owner's tick can pass today, which changes the challenge's progress
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: key }), own && qc.invalidateQueries({ queryKey: challengeQuery(id).queryKey })]),
   });
 }
