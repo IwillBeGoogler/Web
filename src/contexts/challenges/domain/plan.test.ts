@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sd100 from "./__fixtures__/sd100.txt?raw";
-import { doneCount, parsePlanMarkdown, withTick } from "./plan";
+import { doneCount, PLAN_TEMPLATE, parsePlanMarkdown, planToMarkdown, withTick } from "./plan";
 
 const errorsOf = (md: string) => parsePlanMarkdown(md).errors.map((e) => e.message.replace("challenge.plan.err.", ""));
 
@@ -35,5 +35,28 @@ describe("parsePlanMarkdown", () => {
     const on = withTick({}, 1, "a", true);
     expect(doneCount(d, on)).toBe(1);
     expect(doneCount(d, withTick(on, 1, "a", false))).toBe(0);
+  });
+});
+
+describe("planToMarkdown", () => {
+  const parsed = (md: string) => {
+    const r = parsePlanMarkdown(md);
+    expect(r.errors).toEqual([]);
+    return r.days;
+  };
+  const asPlan = (days: ReturnType<typeof parsed>) => days.map((d) => ({ ...d, items: d.items.map((i, n) => ({ key: String(n), url: "", ...i })) }));
+
+  it("round-trips the template, the 100-day plan and awkward text", () => {
+    for (const md of [PLAN_TEMPLATE, sd100]) expect(parsed(planToMarkdown(asPlan(parsed(md))))).toEqual(parsed(md));
+    const odd = [
+      { day: 1, week: "1-hafta", topic: "A", items: [{ kind: "video" as const, text: "a [b] (c)", url: "https://x.dev/Go_(lang)" }] },
+      { day: 2, week: "", topic: "B", items: [{ kind: "task" as const, text: "do" }] },
+    ];
+    expect(parsed(planToMarkdown(asPlan(odd)))).toEqual(odd);
+  });
+
+  it("reports mistyped lines", () => {
+    expect(errorsOf("### Dya 1: A\n")).toEqual(["badLine"]);
+    expect(errorsOf("### Day 1: A\n- **Taks:** x\n- **Task:** y\n")).toEqual(["badLine"]);
   });
 });

@@ -23,7 +23,7 @@ export function PlanChecklist({ challenge: c, plan, day }: { challenge: Challeng
       {day.items.map((i) => {
         const Icon = ICONS[i.kind];
         return (
-          <li key={i.key} className="flex items-start gap-3 border-b border-line py-3">
+          <li key={i.key} className="flex items-start gap-3 border-b border-line py-4">
             <input
               type="checkbox"
               className="mt-1 size-4 shrink-0 accent-[var(--color-accent)]"
@@ -32,8 +32,8 @@ export function PlanChecklist({ challenge: c, plan, day }: { challenge: Challeng
               onChange={(e) => (me ? tick.mutate({ day: day.day, key: i.key, done: e.target.checked }, { onError: toast.error }) : authDialog.open("signin"))}
             />
             <Icon className="mt-1 size-4 shrink-0 text-muted" aria-hidden />
-            <span className={cn("min-w-0 flex-1 break-words", mine.has(i.key) && "text-muted line-through")}>
-              <span className="kicker mr-2">{t(`challenge.plan.kind.${i.kind}`)}</span>
+            <span className={cn("min-w-0 flex-1 leading-relaxed break-words", mine.has(i.key) && "text-muted line-through")}>
+              <span className="kicker block">{t(`challenge.plan.kind.${i.kind}`)}</span>
               {i.url ? (
                 <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-accent">
                   {i.text}
