@@ -571,6 +571,7 @@ export const uz: Record<keyof typeof en, string> = {
   "challenge.plan.daySaved": "{n}-kun saqlandi",
   "challenge.plan.dayDeleted": "{n}-kun o‘chirildi",
   "challenge.plan.bulk": "Yoki ko‘p kunni birdan yozing",
+  "challenge.plan.thisWeek": "Joriy hafta",
   "challenge.plan.upload": ".md fayldan yuklash",
   "challenge.plan.uploadHint": "Rejani pastga yozing yoki fayl yuklang. Saqlash joriy rejani to‘liq almashtiradi.",
   "challenge.plan.parsed": "Topilgan kunlar: {n}",

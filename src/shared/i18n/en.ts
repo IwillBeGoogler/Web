@@ -568,6 +568,7 @@ export const en = {
   "challenge.plan.daySaved": "Day {n} saved",
   "challenge.plan.dayDeleted": "Day {n} deleted",
   "challenge.plan.bulk": "Or write many days at once",
+  "challenge.plan.thisWeek": "This week",
   "challenge.plan.upload": "Load from a .md file",
   "challenge.plan.uploadHint": "Write the plan below or load a file. Saving replaces the whole current plan.",
   "challenge.plan.parsed": "Days found: {n}",

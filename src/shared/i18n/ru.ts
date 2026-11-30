@@ -571,6 +571,7 @@ export const ru: Record<keyof typeof en, string> = {
   "challenge.plan.daySaved": "День {n} сохранён",
   "challenge.plan.dayDeleted": "День {n} удалён",
   "challenge.plan.bulk": "Или напишите много дней сразу",
+  "challenge.plan.thisWeek": "Эта неделя",
   "challenge.plan.upload": "Загрузить из файла .md",
   "challenge.plan.uploadHint": "Напишите план ниже или загрузите файл. Сохранение заменяет весь текущий план.",
   "challenge.plan.parsed": "Найдено дней: {n}",

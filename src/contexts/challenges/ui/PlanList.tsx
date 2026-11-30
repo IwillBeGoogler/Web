@@ -16,7 +16,10 @@ function Day({ challenge: c, plan, day }: Props & { day: PlanDay }) {
   const [open, setOpen] = useState(false);
   const story = c.entries.find((e) => e.n === day.day);
   return (
-    <li className="border-t border-line px-3 py-2 sm:px-4">
+    <li
+      aria-current={day.day === c.stats.today ? "date" : undefined}
+      className={cn("border-t border-line px-3 py-2 sm:px-4", day.day === c.stats.today && "bg-surface-2 py-3 shadow-[inset_4px_0_0_0_var(--fg)]")}
+    >
       <details onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary className="flex cursor-pointer flex-wrap items-baseline gap-x-3 py-1">
           <span
@@ -56,21 +59,31 @@ export function PlanList({ challenge: c, plan }: Props) {
   return (
     <section className="mt-8">
       <h2 className="font-display text-xl font-bold">{t("challenge.plan.heading")}</h2>
-      {weeks.map((w) => (
-        <details
-          key={w.days[0]?.day}
-          className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-line-strong"
-          open={w.days.some((d) => d.day === c.stats.today) || weeks.length === 1}
-        >
-          {/* the week is a filled band, its days are plain rows below it */}
-          <summary className="cursor-pointer bg-surface-2 px-3 py-3 font-display text-lg font-bold sm:px-4">{w.title || t("challenge.plan.heading")}</summary>
-          <ol>
-            {w.days.map((d) => (
-              <Day key={d.day} challenge={c} plan={plan} day={d} />
-            ))}
-          </ol>
-        </details>
-      ))}
+      {weeks.map((w) => {
+        const current = w.days.some((d) => d.day === c.stats.today);
+        return (
+          <details
+            key={w.days[0]?.day}
+            className={cn("mt-4 overflow-hidden rounded-[var(--radius-md)] border", current ? "border-2 border-fg" : "border-line-strong")}
+            open={current || weeks.length === 1}
+          >
+            {/* the week is a filled band, its days are plain rows below it; this week's band is inverted */}
+            <summary className={cn("cursor-pointer px-3 py-3 font-display text-lg font-bold sm:px-4", current ? "bg-inverse text-on-inverse" : "bg-surface-2")}>
+              {w.title || t("challenge.plan.heading")}
+              {current ? (
+                <span className="ml-3 rounded-[var(--radius-sm)] border border-current px-2 py-0.5 align-middle font-mono text-[11px] uppercase">
+                  {t("challenge.plan.thisWeek")}
+                </span>
+              ) : null}
+            </summary>
+            <ol>
+              {w.days.map((d) => (
+                <Day key={d.day} challenge={c} plan={plan} day={d} />
+              ))}
+            </ol>
+          </details>
+        );
+      })}
     </section>
   );
 }
