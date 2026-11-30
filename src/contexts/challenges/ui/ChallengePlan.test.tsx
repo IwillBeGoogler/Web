@@ -54,6 +54,8 @@ describe("challenge plan", () => {
     expect(screen.getByRole("link", { name: "Watch 2" })).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByText("1/2 done")).toBeInTheDocument();
     expect(screen.getByText("Topic 1")).toBeInTheDocument();
+    expect(screen.getByText("This week")).toBeInTheDocument();
+    expect(screen.getByText("Topic 2", { selector: "summary span" }).closest("li")).toHaveAttribute("aria-current", "date");
     expect(screen.queryByLabelText("Load from a .md file")).not.toBeInTheDocument();
   });
 
