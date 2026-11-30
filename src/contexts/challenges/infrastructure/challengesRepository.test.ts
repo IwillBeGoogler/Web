@@ -39,6 +39,22 @@ describe("challengesRepository", () => {
     expect((await challengesRepository.update(1, input)).id).toBe(1);
     await challengesRepository.remove(1);
   });
+  it("reads, saves and ticks the plan", async () => {
+    const seen: string[] = [];
+    server.use(
+      http.get(api("/challenges/1/plan"), () => HttpResponse.json({ data: { days: null } })),
+      http.put(api("/challenges/1/plan"), () => HttpResponse.json({ data: { days: [], owner_checks: {}, my_checks: {} } })),
+      http.all(api("/challenges/1/plan/2/items/abc"), ({ request }) => {
+        seen.push(request.method);
+        return ok();
+      }),
+    );
+    expect(await challengesRepository.plan(1)).toEqual({ days: [], owner_checks: {}, my_checks: {} });
+    expect((await challengesRepository.savePlan(1, [])).days).toEqual([]);
+    await challengesRepository.tick(1, 2, "abc", true);
+    await challengesRepository.tick(1, 2, "abc", false);
+    expect(seen).toEqual(["PUT", "DELETE"]);
+  });
   it("moving a post unlinks before linking", async () => {
     const seen: string[] = [];
     server.use(

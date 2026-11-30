@@ -12,6 +12,7 @@ import {
   telegramLinkSchema,
   telegramSchema,
 } from "../domain/challenges";
+import { type PlanDayInput, planSchema } from "../domain/plan";
 
 export type Tab = "active" | "following" | "mine";
 
@@ -50,6 +51,10 @@ export const challengesRepository = {
   setReminders: (id: number, body: ReminderSettings) => http(`/challenges/${id}`, { method: "PATCH", body }).then(done),
   follow: (id: number, on: boolean) => http(`/challenges/${id}/follow`, { method: on ? "POST" : "DELETE" }).then(done),
   cheer: (id: number) => http(`/challenges/${id}/cheer`, { method: "POST" }).then(done),
+  plan: async (id: number, signal?: AbortSignal) => (await http(`/challenges/${id}/plan`, { schema: dataEnvelope(planSchema), signal })).data,
+  savePlan: async (id: number, days: PlanDayInput[]) =>
+    (await http(`/challenges/${id}/plan`, { method: "PUT", body: { days }, schema: dataEnvelope(planSchema) })).data,
+  tick: (id: number, day: number, key: string, on: boolean) => http(`/challenges/${id}/plan/${day}/items/${key}`, { method: on ? "PUT" : "DELETE" }).then(done),
   certificate: async (id: string, signal?: AbortSignal) =>
     (await http(`/certificates/${encodeURIComponent(id)}`, { schema: dataEnvelope(certificateSchema), signal })).data,
   claim: async (id: number) => (await http(`/challenges/${id}/certificate`, { method: "POST", schema: dataEnvelope(certificateSchema) })).data,

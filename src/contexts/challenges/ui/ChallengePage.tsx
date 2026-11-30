@@ -10,19 +10,24 @@ import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState, Loading } from "@/shared/ui/states";
 import { toast } from "@/shared/ui/toast";
-import { challengeQuery, useChallengeMutations } from "../application/hooks";
+import { challengeQuery, planQuery, useChallengeMutations } from "../application/hooks";
 import { canClaim } from "../domain/challenges";
 import { ChallengeForm } from "./ChallengeForm";
 import { ChallengeQr } from "./ChallengeQr";
 import { ChallengeActions, ReminderPanel } from "./ChallengeSocial";
 import { Heatmap } from "./Heatmap";
+import { PlanList } from "./PlanList";
+import { PlanUpload } from "./PlanUpload";
 import { TelegramPanel } from "./TelegramPanel";
+import { TodayPlan } from "./TodayPlan";
 
 export function ChallengePage({ id }: { id: number }) {
   const t = useT();
   const nav = useNavigate();
   const { me } = useMe();
   const q = useQuery(challengeQuery(id));
+  // a missing or failing plan only hides its blocks
+  const plan = useQuery(planQuery(id)).data;
   const { remove, claim } = useChallengeMutations();
   const [editing, setEditing] = useState(false);
   useHead({ title: q.data?.title, description: q.data?.description || undefined, noindex: q.data?.visibility === "private" });
@@ -81,6 +86,7 @@ export function ChallengePage({ id }: { id: number }) {
           </div>
         ))}
       </dl>
+      {plan ? <TodayPlan challenge={c} plan={plan} /> : null}
       {c.certificate_id ? (
         <p className="mt-6">
           <Button asChild variant="outline">
@@ -112,6 +118,8 @@ export function ChallengePage({ id }: { id: number }) {
         <Heatmap challenge={c} />
         <p className="mt-2 font-mono text-[11px] text-muted">{t("challenge.rule")}</p>
       </section>
+      {plan ? <PlanList challenge={c} plan={plan} /> : null}
+      {me?.id === c.user_id ? <PlanUpload challenge={c} /> : null}
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">{t("challenge.stories")}</h2>
         {c.entries.length ? (
