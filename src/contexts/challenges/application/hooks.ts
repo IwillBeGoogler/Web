@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { nextPageRequest, type PageRequest } from "@/shared/http";
 import type { ChallengeInput, ReminderSettings } from "../domain/challenges";
+import { type Plan, type PlanDayInput, withTick } from "../domain/plan";
 import { challengesRepository, type Tab } from "../infrastructure/challengesRepository";
 
 const LIMIT = 20;
@@ -73,4 +74,41 @@ export function useChallengeMutations() {
       onSettled: refresh,
     }),
   };
+}
+
+export const planQuery = (id: number) => queryOptions({ queryKey: ["challenges", "plan", id], queryFn: ({ signal }) => challengesRepository.plan(id, signal) });
+
+export function useSavePlan(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (days: PlanDayInput[]) => challengesRepository.savePlan(id, days),
+    onSuccess: (plan) => qc.setQueryData(planQuery(id).queryKey, plan),
+  });
+}
+
+/** Ticks at once and undoes it if the server refuses. */
+export function usePlanTick(id: number, own: boolean) {
+  const qc = useQueryClient();
+  const key = planQuery(id).queryKey;
+  type Tick = { day: number; key: string; done: boolean };
+  const apply = (v: Tick, done: boolean) =>
+    qc.setQueryData<Plan>(
+      key,
+      (p) =>
+        p && {
+          ...p,
+          my_checks: withTick(p.my_checks, v.day, v.key, done),
+          owner_checks: own ? withTick(p.owner_checks, v.day, v.key, done) : p.owner_checks,
+        },
+    );
+  return useMutation({
+    mutationFn: (v: Tick) => challengesRepository.tick(id, v.day, v.key, v.done),
+    onMutate: async (v) => {
+      await qc.cancelQueries({ queryKey: key });
+      apply(v, v.done);
+    },
+    // undo only this tick: others may still be in flight
+    onError: (_, v) => apply(v, !v.done),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  });
 }

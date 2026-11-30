@@ -1,0 +1,849 @@
+# System Design: 100-Day Challenge
+
+Order based on [roadmap.sh/system-design](https://roadmap.sh/system-design), adjusted for learning. Hands-on tasks use Go and iBlog (Postgres, Redis, MinIO, MQTT, Grafana).
+
+## Daily routine (1-2 hours)
+
+1. Watch the video (10-20 min).
+2. Read the 3 resources (40 min).
+3. Do the task (40 min).
+4. Post on the iwillbegoogler.uz challenge: what you learned, 1 diagram, 1 trade-off.
+
+## Main sources (all free)
+
+- [Karan Pratap Singh: System Design](https://github.com/karanpratapsingh/system-design)
+- [System Design Primer](https://github.com/donnemartin/system-design-primer)
+- [ByteByteGo System Design 101](https://github.com/ByteByteGoHq/system-design-101)
+- [Hello Interview](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction)
+- [MIT 6.5840](https://pdos.csail.mit.edu/6.824/), [Awesome System Design](https://github.com/ashishps1/awesome-system-design-resources), [Awesome Scalability](https://github.com/binhnguyennus/awesome-scalability)
+- [Google SRE](https://sre.google/books/), [AWS Builders' Library](https://aws.amazon.com/builders-library/), [High Scalability](https://highscalability.com)
+
+## Week 1: Foundations
+
+### ☐ Day 1: What is system design
+
+- **Video:** [How to Prepare for System Design Interviews w/ Meta Staff Engineer](https://www.youtube.com/watch?v=Ru54dxzCyD0) (Hello Interview)
+- **Resource 1:** [Karan: What is system design](https://www.karanpratapsingh.com/courses/system-design/what-is-system-design)
+- **Resource 2:** [roadmap.sh](https://roadmap.sh/system-design)
+- **Resource 3:** [ByteByteGo: System design blueprint the ultimate guide](https://bytebytego.com/guides/system-design-blueprint-the-ultimate-guide)
+- **Task:** Create the 100-day challenge on iwillbegoogler.uz. Write a post with your goal and the date you start.
+
+### ☐ Day 2: Interview framework
+
+- **Video:** [How to Answer Any System Design Interview (The Delivery Framework)](https://www.youtube.com/watch?v=FkLAEAcQXcc) (Hello Interview)
+- **Resource 1:** [Hello Interview: Delivery](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+- **Resource 2:** [Karan: System design interviews](https://www.karanpratapsingh.com/courses/system-design/system-design-interviews)
+- **Resource 3:** [System Design Primer: How to approach a system design interview question](https://github.com/donnemartin/system-design-primer#how-to-approach-a-system-design-interview-question)
+- **Task:** Write a one-page checklist: requirements, entities, API, high-level design, deep dives. Use it in every design from now on.
+
+### ☐ Day 3: Performance vs scalability
+
+- **Video:** [Scalability Simply Explained in 10 Minutes](https://www.youtube.com/watch?v=EWS_CIxttVw) (ByteByteGo)
+- **Resource 1:** [System Design Primer: Performance vs scalability](https://github.com/donnemartin/system-design-primer#performance-vs-scalability)
+- **Resource 2:** [Karan: Scalability](https://www.karanpratapsingh.com/courses/system-design/scalability)
+- **Resource 3:** [ByteByteGo: 8 must know scalability strategies](https://bytebytego.com/guides/8-must-know-scalability-strategies)
+- **Task:** List 5 things in iBlog that break first if traffic grows 100x, and how you would fix each.
+
+### ☐ Day 4: Latency vs throughput
+
+- **Video:** [Latency Numbers Programmer Should Know: Crash Course System Design #1](https://www.youtube.com/watch?v=FqR5vESuKe0) (ByteByteGo)
+- **Resource 1:** [System Design Primer: Latency vs throughput](https://github.com/donnemartin/system-design-primer#latency-vs-throughput)
+- **Resource 2:** [System Design Primer: Latency numbers every programmer should know](https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know)
+- **Resource 3:** [ByteByteGo: Which latency numbers should you know](https://bytebytego.com/guides/which-latency-numbers-should-you-know)
+- **Task:** Load test one iBlog API endpoint with k6. Record p50, p95, p99 latency and requests per second.
+
+### ☐ Day 5: Availability and SLA
+
+- **Video:** [Design Patterns for High Availability: What gets you 99.999% uptime?](https://www.youtube.com/watch?v=LdvduBxZRLs) (Gaurav Sen)
+- **Resource 1:** [Karan: Availability](https://www.karanpratapsingh.com/courses/system-design/availability)
+- **Resource 2:** [System Design Primer: Availability in numbers](https://github.com/donnemartin/system-design-primer#availability-in-numbers)
+- **Resource 3:** [ByteByteGo: How do we design for high availability](https://bytebytego.com/guides/how-do-we-design-for-high-availability)
+- **Task:** Calculate yearly downtime for 99.9%, 99.99% and 99.999%. Calculate the availability of two services in series and in parallel.
+
+### ☐ Day 6: Back-of-the-envelope estimation
+
+- **Video:** [Back-Of-The-Envelope Estimation / Capacity Planning](https://www.youtube.com/watch?v=UC5xf8FbdJc) (ByteByteGo)
+- **Resource 1:** [System Design Primer: Back of the envelope calculations](https://github.com/donnemartin/system-design-primer#back-of-the-envelope-calculations)
+- **Resource 2:** [System Design Primer: Powers of two table](https://github.com/donnemartin/system-design-primer#powers-of-two-table)
+- **Resource 3:** [Hello Interview: Core concepts](https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts)
+- **Task:** Estimate for iBlog with 100K daily users: read QPS, write QPS, storage per year, and image bandwidth.
+
+### ☐ Day 7: Review: map iBlog
+
+- **Video:** [20 System Design Concepts Explained in 10 Minutes](https://www.youtube.com/watch?v=i53Gi_K3o7I) (NeetCode)
+- **Resource 1:** [ByteByteGo: 10 essential components of a production web application](https://bytebytego.com/guides/10-essential-components-of-a-production-web-application)
+- **Resource 2:** [ByteByteGo: Must know system design building blocks](https://bytebytego.com/guides/must-know-system-design-building-blocks)
+- **Resource 3:** [Karan: What is system design](https://www.karanpratapsingh.com/courses/system-design/what-is-system-design)
+- **Task:** Draw the current iBlog architecture: clients, API, Postgres, Redis, MinIO, MQTT, Grafana. Post the diagram.
+
+## Week 2: Networking
+
+### ☐ Day 8: IP and OSI model
+
+- **Video:** [What is OSI Model - Real World Examples](https://www.youtube.com/watch?v=0y6FtKsg6J4) (ByteByteGo)
+- **Resource 1:** [Karan: IP](https://www.karanpratapsingh.com/courses/system-design/ip)
+- **Resource 2:** [Karan: OSI model](https://www.karanpratapsingh.com/courses/system-design/osi-model)
+- **Resource 3:** [ByteByteGo: What is osi model](https://bytebytego.com/guides/what-is-osi-model)
+- **Task:** For each OSI layer, write which part of an iBlog request runs at that layer.
+
+### ☐ Day 9: TCP and UDP
+
+- **Video:** [TCP vs UDP Comparison](https://www.youtube.com/watch?v=uwoD5YsGACg) (PowerCert Animated Videos)
+- **Resource 1:** [Karan: TCP and udp](https://www.karanpratapsingh.com/courses/system-design/tcp-and-udp)
+- **Resource 2:** [System Design Primer: Transmission control protocol tcp](https://github.com/donnemartin/system-design-primer#transmission-control-protocol-tcp)
+- **Resource 3:** [ByteByteGo: Top 4 most popular use cases for udp](https://bytebytego.com/guides/top-4-most-popular-use-cases-for-udp)
+- **Task:** Write a TCP echo server and a UDP echo server in Go. Compare their behavior when the client dies.
+
+### ☐ Day 10: DNS
+
+- **Video:** [Everything You Need to Know About DNS: Crash Course System Design #4](https://www.youtube.com/watch?v=27r4Bzuj5NQ) (ByteByteGo)
+- **Resource 1:** [Karan: Domain name system](https://www.karanpratapsingh.com/courses/system-design/domain-name-system)
+- **Resource 2:** [System Design Primer: Domain name system](https://github.com/donnemartin/system-design-primer#domain-name-system)
+- **Resource 3:** [ByteByteGo: How does the domain name system dns lookup work](https://bytebytego.com/guides/how-does-the-domain-name-system-dns-lookup-work)
+- **Task:** Run `dig +trace iwillbegoogler.uz`. Explain each step from the root server to the answer.
+
+### ☐ Day 11: REST, GraphQL, gRPC
+
+- **Video:** [REST vs GraphQL vs gRPC: Which API wins in system design interviews?](https://www.youtube.com/watch?v=Q3f5jmIwN3Y) (Hello Interview)
+- **Resource 1:** [Karan: Rest graphql grpc](https://www.karanpratapsingh.com/courses/system-design/rest-graphql-grpc)
+- **Resource 2:** [System Design Primer: Communication](https://github.com/donnemartin/system-design-primer#communication)
+- **Resource 3:** [ByteByteGo: Soap vs rest vs graphql vs rpc](https://bytebytego.com/guides/soap-vs-rest-vs-graphql-vs-rpc)
+- **Task:** Rewrite one iBlog endpoint in gRPC. Compare payload size and latency with the REST version.
+
+### ☐ Day 12: HTTP/1.1, HTTP/2, HTTP/3
+
+- **Video:** [HTTP 1 Vs HTTP 2 Vs HTTP 3!](https://www.youtube.com/watch?v=UMwQjFzTQXw) (ByteByteGo)
+- **Resource 1:** [ByteByteGo: Http1 http2 http3](https://bytebytego.com/guides/http1-http2-http3)
+- **Resource 2:** [ByteByteGo: What makes http2 faster than http1](https://bytebytego.com/guides/what-makes-http2-faster-than-http1)
+- **Resource 3:** [MDN: Evolution of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP)
+- **Task:** Check which HTTP version iwillbegoogler.uz uses with `curl -I --http2` and browser DevTools. Write a comparison table.
+
+### ☐ Day 13: SSL, TLS, mTLS
+
+- **Video:** [TLS Handshake Explained - Computerphile](https://www.youtube.com/watch?v=86cQJ0MMses) (Computerphile)
+- **Resource 1:** [Karan: SSL, TLS, mTLS](https://www.karanpratapsingh.com/courses/system-design/ssl-tls-mtls)
+- **Resource 2:** [ByteByteGo: How does https work](https://bytebytego.com/guides/how-does-https-work)
+- **Resource 3:** [ByteByteGo: Https ssl handshake and data encryption explained to kids](https://bytebytego.com/guides/https-ssl-handshake-and-data-encryption-explained-to-kids)
+- **Task:** Run `curl -v https://iwillbegoogler.uz` and explain every line of the TLS handshake.
+
+### ☐ Day 14: Proxy and CDN
+
+- **Video:** [Proxy vs Reverse Proxy (Real-world Examples)](https://www.youtube.com/watch?v=4NB0NDtOwIQ) (ByteByteGo)
+- **Resource 1:** [Karan: Proxy](https://www.karanpratapsingh.com/courses/system-design/proxy)
+- **Resource 2:** [Karan: Content delivery network](https://www.karanpratapsingh.com/courses/system-design/content-delivery-network)
+- **Resource 3:** [ByteByteGo: Proxy vs reverse proxy](https://bytebytego.com/guides/proxy-vs-reverse-proxy)
+- **Task:** Draw how an iBlog image request travels through CDN and reverse proxy. Choose push or pull CDN and justify it.
+
+## Week 3: Load balancing and application layer
+
+### ☐ Day 15: Load balancing
+
+- **Video:** [Load Balancer Explained](https://www.youtube.com/watch?v=1fN2UDbtGDQ) (PowerCert Animated Videos)
+- **Resource 1:** [Karan: Load balancing](https://www.karanpratapsingh.com/courses/system-design/load-balancing)
+- **Resource 2:** [System Design Primer: Load balancer](https://github.com/donnemartin/system-design-primer#load-balancer)
+- **Resource 3:** [ByteByteGo: What is a load balancer](https://bytebytego.com/guides/what-is-a-load-balancer)
+- **Task:** Run two iBlog API instances behind Nginx. Kill one and verify traffic keeps flowing.
+
+### ☐ Day 16: Load balancing algorithms
+
+- **Video:** [Top 6 Load Balancing Algorithms Every Developer Should Know](https://www.youtube.com/watch?v=dBmxNsS3BGE) (ByteByteGo)
+- **Resource 1:** [ByteByteGo: Top 6 load balancing algorithms](https://bytebytego.com/guides/top-6-load-balancing-algorithms)
+- **Resource 2:** [Nginx: HTTP load balancing](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/)
+- **Resource 3:** [ByteByteGo: Cloud load balancer cheat sheet](https://bytebytego.com/guides/cloud-load-balancer-cheat-sheet)
+- **Task:** Compare round robin and least connections in Nginx under k6 load. Record which gives lower p99.
+
+### ☐ Day 17: Deployment strategies
+
+- **Video:** [Top 5 Most-Used Deployment Strategies](https://www.youtube.com/watch?v=AWVTKBUnoIg) (ByteByteGo)
+- **Resource 1:** [Google SRE Book: Release engineering](https://sre.google/sre-book/release-engineering/)
+- **Resource 2:** [ByteByteGo: Top 5 most used deployment strategies](https://bytebytego.com/guides/top-5-most-used-deployment-strategies)
+- **Resource 3:** [ByteByteGo: Kubernetes deployment strategies](https://bytebytego.com/guides/kubernetes-deployment-strategies)
+- **Task:** Write a canary deployment and rollback plan for iBlog CI/CD: steps, metrics to watch, rollback trigger.
+
+### ☐ Day 18: Monolith vs microservices
+
+- **Video:** [What Are Microservices Really All About? (And When Not To Use It)](https://www.youtube.com/watch?v=lTAcCNbJ7KE) (ByteByteGo)
+- **Resource 1:** [Karan: Monoliths microservices](https://www.karanpratapsingh.com/courses/system-design/monoliths-microservices)
+- **Resource 2:** [System Design Primer: Microservices](https://github.com/donnemartin/system-design-primer#microservices)
+- **Resource 3:** [ByteByteGo: Is microservice architecture the silver bullet](https://bytebytego.com/guides/is-microservice-architecture-the-silver-bullet)
+- **Task:** Decide whether iBlog should split into services. Write 3 reasons for and 3 against.
+
+### ☐ Day 19: Service discovery
+
+- **Video:** [Master Service Discovery in Microservices - Eureka and Java Spring Boot](https://www.youtube.com/watch?v=ecuEkmFs5Vk) (ByteMonk)
+- **Resource 1:** [Karan: Service discovery](https://www.karanpratapsingh.com/courses/system-design/service-discovery)
+- **Resource 2:** [System Design Primer: Service discovery](https://github.com/donnemartin/system-design-primer#service-discovery)
+- **Resource 3:** [microservices.io](https://microservices.io/patterns/client-side-discovery.html)
+- **Task:** Draw client-side and server-side discovery. Explain which one Docker Compose DNS gives you.
+
+### ☐ Day 20: API gateway
+
+- **Video:** [What is API Gateway?](https://www.youtube.com/watch?v=6ULyxuHKxg8) (ByteByteGo)
+- **Resource 1:** [Karan: API gateway](https://www.karanpratapsingh.com/courses/system-design/api-gateway)
+- **Resource 2:** [ByteByteGo: API gateway 101](https://bytebytego.com/guides/api-gateway-101)
+- **Resource 3:** [ByteByteGo: Reverse proxy vs api gateway vs load balancer](https://bytebytego.com/guides/reverse-proxy-vs-api-gateway-vs-load-balancer)
+- **Task:** List gateway duties (auth, rate limit, routing, TLS). Mark which ones iBlog already does and where.
+
+### ☐ Day 21: Containers and Kubernetes
+
+- **Video:** [Kubernetes Explained in 6 Minutes - k8s Architecture](https://www.youtube.com/watch?v=TlHvYWVUZyc) (ByteByteGo)
+- **Resource 1:** [Karan: Virtual machines and containers](https://www.karanpratapsingh.com/courses/system-design/virtual-machines-and-containers)
+- **Resource 2:** [Kubernetes: Overview](https://kubernetes.io/docs/concepts/overview/)
+- **Resource 3:** [ByteByteGo: What is k8s kubernetes](https://bytebytego.com/guides/what-is-k8s-kubernetes)
+- **Task:** Write a Kubernetes Deployment, Service and HPA manifest for the iBlog API.
+
+## Week 4: Databases I
+
+### ☐ Day 22: Storage types
+
+- **Video:** [Block vs. File Storage](https://www.youtube.com/watch?v=PmxWTTpXNLI) (IBM Technology)
+- **Resource 1:** [Karan: Storage](https://www.karanpratapsingh.com/courses/system-design/storage)
+- **Resource 2:** [ByteByteGo: Storage systems overview](https://bytebytego.com/guides/storage-systems-overview)
+- **Resource 3:** [ByteByteGo: Explain the top 6 use cases of object stores](https://bytebytego.com/guides/explain-the-top-6-use-cases-of-object-stores)
+- **Task:** Explain block, file and object storage. Write why iBlog stores images in MinIO and not in Postgres.
+
+### ☐ Day 23: SQL databases internals
+
+- **Video:** [Database Internals: the many ways to organize data. (Database Internals chapter 1)](https://www.youtube.com/watch?v=HibHalGlIes) (Ben Dicken)
+- **Resource 1:** [Karan: SQL databases](https://www.karanpratapsingh.com/courses/system-design/sql-databases)
+- **Resource 2:** [Karan: Databases and dbms](https://www.karanpratapsingh.com/courses/system-design/databases-and-dbms)
+- **Resource 3:** [ByteByteGo: How is a sql statement executed in the database](https://bytebytego.com/guides/how-is-a-sql-statement-executed-in-the-database)
+- **Task:** Draw the iBlog ER diagram. Explain what WAL, buffer pool and query planner do in Postgres.
+
+### ☐ Day 24: NoSQL databases
+
+- **Video:** [SQL vs. NoSQL: What's the difference?](https://www.youtube.com/watch?v=Q5aTUc7c4jg) (IBM Technology)
+- **Resource 1:** [Karan: NoSQL databases](https://www.karanpratapsingh.com/courses/system-design/nosql-databases)
+- **Resource 2:** [System Design Primer: NoSQL](https://github.com/donnemartin/system-design-primer#nosql)
+- **Resource 3:** [ByteByteGo: Understanding database types](https://bytebytego.com/guides/understanding-database-types)
+- **Task:** Name the 4 NoSQL types. Give one real product and one use case for each.
+
+### ☐ Day 25: Choosing a database
+
+- **Video:** [How To Choose The Right Database?](https://www.youtube.com/watch?v=kkeFE6iRfMM) (ByteByteGo)
+- **Resource 1:** [Karan: SQL vs nosql databases](https://www.karanpratapsingh.com/courses/system-design/sql-vs-nosql-databases)
+- **Resource 2:** [System Design Primer: SQL or nosql](https://github.com/donnemartin/system-design-primer#sql-or-nosql)
+- **Resource 3:** [ByteByteGo: How to choose the right database](https://bytebytego.com/guides/how-to-choose-the-right-database)
+- **Task:** Pick a database for chat, analytics and a shopping cart. Justify each choice in 2 sentences.
+
+### ☐ Day 26: Indexes
+
+- **Video:** [DB Indexing in System Design Interviews - B-tree, Geospatial, Inverted Index, and more!](https://www.youtube.com/watch?v=BHCSL_ZifI0) (Hello Interview)
+- **Resource 1:** [Karan: Indexes](https://www.karanpratapsingh.com/courses/system-design/indexes)
+- **Resource 2:** [Use The Index, Luke](https://use-the-index-luke.com/sql/anatomy)
+- **Resource 3:** [ByteByteGo: B tree vs](https://bytebytego.com/guides/b-tree-vs)
+- **Task:** Find the slowest iBlog query. Run `EXPLAIN ANALYZE` before and after adding an index. Post both plans.
+
+### ☐ Day 27: Normalization and denormalization
+
+- **Video:** [Data Normalization vs Denormalization - Which is better when ?](https://www.youtube.com/watch?v=W_5vn8TBLys) (IT k Funde)
+- **Resource 1:** [Karan: Normalization and denormalization](https://www.karanpratapsingh.com/courses/system-design/normalization-and-denormalization)
+- **Resource 2:** [System Design Primer: Denormalization](https://github.com/donnemartin/system-design-primer#denormalization)
+- **Resource 3:** [ByteByteGo: 8 data structures that power your databases](https://bytebytego.com/guides/8-data-structures-that-power-your-databases)
+- **Task:** Add a denormalized like_count to posts. Write the trade-off and how you keep it correct.
+
+### ☐ Day 28: Search and inverted index
+
+- **Video:** [Inverted Index - The Data Structure Behind Search Engines](https://www.youtube.com/watch?v=iHHqnyThrqE) (Arpit Bhayani)
+- **Resource 1:** [Hello Interview: Elasticsearch](https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch)
+- **Resource 2:** [ByteByteGo: How do we learn elasticsearch](https://bytebytego.com/guides/how-do-we-learn-elasticsearch)
+- **Resource 3:** [PostgreSQL: Full text search](https://www.postgresql.org/docs/current/textsearch-intro.html)
+- **Task:** Build post search with Postgres full-text search. Write when you would move to Elasticsearch.
+
+## Week 5: Databases II: scaling
+
+### ☐ Day 29: Transactions and ACID
+
+- **Video:** [ACID Properties in Databases With Examples](https://www.youtube.com/watch?v=GAe5oB742dw) (ByteByteGo)
+- **Resource 1:** [Karan: Transactions](https://www.karanpratapsingh.com/courses/system-design/transactions)
+- **Resource 2:** [Karan: ACID and base consistency models](https://www.karanpratapsingh.com/courses/system-design/acid-and-base-consistency-models)
+- **Resource 3:** [ByteByteGo: What does acid mean](https://bytebytego.com/guides/what-does-acid-mean)
+- **Task:** Write a Go money transfer with pgx in one transaction. Show what breaks without it.
+
+### ☐ Day 30: Isolation levels and locks
+
+- **Video:** [Serializable vs Repeatable Read Isolation Level](https://www.youtube.com/watch?v=KoULlXKK1H8) (Hussein Nasser)
+- **Resource 1:** [ByteByteGo: What are database isolation levels](https://bytebytego.com/guides/what-are-database-isolation-levels)
+- **Resource 2:** [ByteByteGo: Pessimistic vs optimistic locking](https://bytebytego.com/guides/pessimistic-vs-optimistic-locking)
+- **Resource 3:** [PostgreSQL: Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+- **Task:** Reproduce a lost update with two psql sessions. Fix it with SELECT FOR UPDATE and with optimistic locking.
+
+### ☐ Day 31: Replication
+
+- **Video:** [Database Replication Explained (in 5 Minutes)](https://www.youtube.com/watch?v=bI8Ry6GhMSE) (Aced (formerly Exponent))
+- **Resource 1:** [Karan: Database replication](https://www.karanpratapsingh.com/courses/system-design/database-replication)
+- **Resource 2:** [ByteByteGo: Read replica pattern](https://bytebytego.com/guides/read-replica-pattern)
+- **Resource 3:** [PostgreSQL: High availability](https://www.postgresql.org/docs/current/high-availability.html)
+- **Task:** Run a Postgres primary and read replica in Docker. Measure replication lag under write load.
+
+### ☐ Day 32: Sharding
+
+- **Video:** [Sharding in System Design Interviews w/ Meta Staff Engineer](https://www.youtube.com/watch?v=L521gizea4s) (Hello Interview)
+- **Resource 1:** [Karan: Sharding](https://www.karanpratapsingh.com/courses/system-design/sharding)
+- **Resource 2:** [System Design Primer: Sharding](https://github.com/donnemartin/system-design-primer#sharding)
+- **Resource 3:** [ByteByteGo: A crash course in database sharding](https://bytebytego.com/guides/a-crash-course-in-database-sharding)
+- **Task:** Choose a shard key for iBlog posts. Explain hot shards and resharding for your choice.
+
+### ☐ Day 33: Consistent hashing
+
+- **Video:** [Consistent Hashing - Algorithms You Should Know #1](https://www.youtube.com/watch?v=UF9Iqmg94tk) (ByteByteGo)
+- **Resource 1:** [Karan: Consistent hashing](https://www.karanpratapsingh.com/courses/system-design/consistent-hashing)
+- **Resource 2:** [ByteByteGo: Consistent hashing](https://bytebytego.com/guides/consistent-hashing)
+- **Resource 3:** [Tom White: Consistent hashing](https://tom-e-white.com/2007/11/consistent-hashing.html)
+- **Task:** Implement consistent hashing with virtual nodes in Go. Show key movement when a node is added.
+
+### ☐ Day 34: Unique ID generation
+
+- **Video:** [Generating Unique IDs at Scale: Inside Twitter’s Snowflake System Design](https://www.youtube.com/watch?v=SnyFRsPtoy4) (Ultimate System Design)
+- **Resource 1:** [ByteByteGo: Explaining 5 unique id generators in distributed systems](https://bytebytego.com/guides/explaining-5-unique-id-generators-in-distributed-systems)
+- **Resource 2:** [ByteByteGo: Unique id generator](https://bytebytego.com/guides/unique-id-generator)
+- **Resource 3:** [Twitter Snowflake](https://github.com/twitter-archive/snowflake/tree/snowflake-2010)
+- **Task:** Implement a Snowflake ID generator in Go. Test that 1M IDs are unique and sorted by time.
+
+### ☐ Day 35: Distributed transactions
+
+- **Video:** [Distributed Transactions Explained: 2 Phase Commit vs Saga Pattern](https://www.youtube.com/watch?v=DOFflggE_0Q) (Hello Interview)
+- **Resource 1:** [Karan: Distributed transactions](https://www.karanpratapsingh.com/courses/system-design/distributed-transactions)
+- **Resource 2:** [microservices.io: Saga](https://microservices.io/patterns/data/saga.html)
+- **Resource 3:** [System Design Primer: Federation](https://github.com/donnemartin/system-design-primer#federation)
+- **Task:** Draw an order flow with 2PC and with saga. Write what happens when the payment step fails.
+
+## Week 6: Consistency and availability
+
+### ☐ Day 36: CAP theorem
+
+- **Video:** [CAP Theorem Simplified](https://www.youtube.com/watch?v=BHqjEjzAicA) (ByteByteGo)
+- **Resource 1:** [Karan: CAP theorem](https://www.karanpratapsingh.com/courses/system-design/cap-theorem)
+- **Resource 2:** [System Design Primer: CAP theorem](https://github.com/donnemartin/system-design-primer#cap-theorem)
+- **Resource 3:** [ByteByteGo: CAP theorem one of the most misunderstood terms](https://bytebytego.com/guides/cap-theorem-one-of-the-most-misunderstood-terms)
+- **Task:** Classify Postgres, Redis and Cassandra as CP or AP. Explain what each does during a network partition.
+
+### ☐ Day 37: PACELC
+
+- **Video:** [CAP & PACELC theorems explained](https://www.youtube.com/watch?v=dWjiUqikRx0) (ThatNotesGuy)
+- **Resource 1:** [Karan: PACELC theorem](https://www.karanpratapsingh.com/courses/system-design/pacelc-theorem)
+- **Resource 2:** [Kleppmann: Stop calling databases CP or AP](https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html)
+- **Resource 3:** [ByteByteGo: Top 5 trade offs in system designs](https://bytebytego.com/guides/top-5-trade-offs-in-system-designs)
+- **Task:** Explain the latency vs consistency trade-off of iBlog reading from a replica.
+
+### ☐ Day 38: Consistency patterns
+
+- **Video:** [What is the difference between Strong and Eventual Consistency?](https://www.youtube.com/watch?v=ENGOqIiO_fk) (Software Developer Diaries)
+- **Resource 1:** [System Design Primer: Consistency patterns](https://github.com/donnemartin/system-design-primer#consistency-patterns)
+- **Resource 2:** [ByteByteGo: Top eventual consistency patterns you must know](https://bytebytego.com/guides/top-eventual-consistency-patterns-you-must-know)
+- **Resource 3:** [Jepsen: Consistency models](https://jepsen.io/consistency)
+- **Task:** Give one iBlog feature that needs strong consistency and one that is fine with eventual. Explain why.
+
+### ☐ Day 39: Failover and replication patterns
+
+- **Video:** [Active-Active vs Active-Passive Cluster to Achieve High Availability in Scaling Systems](https://www.youtube.com/watch?v=d-Bfi5qywFo) (Hussein Nasser)
+- **Resource 1:** [System Design Primer: Fail over](https://github.com/donnemartin/system-design-primer#fail-over)
+- **Resource 2:** [System Design Primer: Replication](https://github.com/donnemartin/system-design-primer#replication)
+- **Resource 3:** [Karan: Clustering](https://www.karanpratapsingh.com/courses/system-design/clustering)
+- **Task:** Draw active-passive and active-active setups. Explain how Redis Sentinel does failover.
+
+### ☐ Day 40: Quorum, gossip, heartbeat
+
+- **Video:** [Amazon DynamoDB - Paper Explained](https://www.youtube.com/watch?v=LnqKfLcszEg) (Arpit Bhayani)
+- **Resource 1:** [Paper: Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)
+- **Resource 2:** [ByteByteGo: How do we detect node failures in distributed systems](https://bytebytego.com/guides/how-do-we-detect-node-failures-in-distributed-systems)
+- **Resource 3:** [ByteByteGo: Top 7 most used distributed system patterns](https://bytebytego.com/guides/top-7-most-used-distributed-system-patterns)
+- **Task:** For N=3, list all R and W values and say which give strong consistency (R+W>N).
+
+### ☐ Day 41: Distributed locks
+
+- **Video:** [21: Distributed Locking - Systems Design Interview Questions With Ex-Google SWE](https://www.youtube.com/watch?v=Lp8oITg0MiI) (Jordan has no life)
+- **Resource 1:** [Kleppmann: Distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)
+- **Resource 2:** [ByteByteGo: Why do we need to use a distributed lock](https://bytebytego.com/guides/why-do-we-need-to-use-a-distributed-lock)
+- **Resource 3:** [Hello Interview: Contention](https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention)
+- **Task:** Implement a Redis lock in Go with TTL and a fencing token. Show the bug the token prevents.
+
+### ☐ Day 42: Review weeks 1-6
+
+- **Video:** [System Design Was HARD - Until You Knew the Trade-Offs](https://www.youtube.com/watch?v=1nENigGr-a0) (ByteByteGo)
+- **Resource 1:** [ByteByteGo: System design cheat sheet](https://bytebytego.com/guides/system-design-cheat-sheet)
+- **Resource 2:** [ByteByteGo: 10 system design tradeoffs you cannot ignore](https://bytebytego.com/guides/10-system-design-tradeoffs-you-cannot-ignore)
+- **Resource 3:** [Hello Interview: Core concepts](https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts)
+- **Task:** Draw a mind map of weeks 1-6 from memory, then check gaps against the sources.
+
+## Week 7: Caching
+
+### ☐ Day 43: Caching basics
+
+- **Video:** [Cache Systems Every Developer Should Know](https://www.youtube.com/watch?v=dGAgxozNWFE) (ByteByteGo)
+- **Resource 1:** [Karan: Caching](https://www.karanpratapsingh.com/courses/system-design/caching)
+- **Resource 2:** [System Design Primer: Cache](https://github.com/donnemartin/system-design-primer#cache)
+- **Resource 3:** [ByteByteGo: Cache systems every developer should know](https://bytebytego.com/guides/cache-systems-every-developer-should-know)
+- **Task:** List every cache on the path of an iBlog request, from browser to Postgres.
+
+### ☐ Day 44: HTTP and CDN caching
+
+- **Video:** [HTTP Caching with E-Tags -  (Explained by Example)](https://www.youtube.com/watch?v=TgZnpp5wJWU) (Hussein Nasser)
+- **Resource 1:** [System Design Primer: Client caching](https://github.com/donnemartin/system-design-primer#client-caching)
+- **Resource 2:** [System Design Primer: CDN caching](https://github.com/donnemartin/system-design-primer#cdn-caching)
+- **Resource 3:** [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)
+- **Task:** Add Cache-Control and ETag to iBlog post responses. Verify 304 responses in DevTools.
+
+### ☐ Day 45: Cache strategies
+
+- **Video:** [Caching in System Design Interviews w/ Meta Staff Engineer](https://www.youtube.com/watch?v=1NngTUYPdpI) (Hello Interview)
+- **Resource 1:** [System Design Primer: Cache aside](https://github.com/donnemartin/system-design-primer#cache-aside)
+- **Resource 2:** [System Design Primer: Write through](https://github.com/donnemartin/system-design-primer#write-through)
+- **Resource 3:** [ByteByteGo: Top 5 caching strategies](https://bytebytego.com/guides/top-5-caching-strategies)
+- **Task:** Add Redis cache-aside to the iBlog post page. Measure p95 before and after.
+
+### ☐ Day 46: Write-behind and refresh-ahead
+
+- **Video:** [Redis and MongoDB: Write-Behind Pattern](https://www.youtube.com/watch?v=zLlPLl3MXEQ) (Redis)
+- **Resource 1:** [System Design Primer: Write behind write back](https://github.com/donnemartin/system-design-primer#write-behind-write-back)
+- **Resource 2:** [System Design Primer: Refresh ahead](https://github.com/donnemartin/system-design-primer#refresh-ahead)
+- **Resource 3:** [ByteByteGo: What are the top caching strategies](https://bytebytego.com/guides/what-are-the-top-caching-strategies)
+- **Task:** Make the view counter write-behind: count in Redis, flush to Postgres every minute.
+
+### ☐ Day 47: Eviction policies
+
+- **Video:** [Cache Eviction Policies Explained - LRU, LFU, Caffeine, Redis - 12 SDE 2 Interview Questions](https://www.youtube.com/watch?v=w8Cnc8FAep0) (Backend Geek)
+- **Resource 1:** [ByteByteGo: Top 8 cache eviction strategies](https://bytebytego.com/guides/top-8-cache-eviction-strategies)
+- **Resource 2:** [Redis: Eviction](https://redis.io/docs/latest/develop/reference/eviction/)
+- **Resource 3:** [ByteByteGo: Most popular cache eviction](https://bytebytego.com/guides/most-popular-cache-eviction)
+- **Task:** Implement an LRU cache in Go with O(1) get and put. Write tests.
+
+### ☐ Day 48: Cache failures
+
+- **Video:** [Cache Stampede: The 'Thundering Herd' Problem (and How to Protect Your Database!)](https://www.youtube.com/watch?v=8ZGk93yzCfA) (Software Interviews Prep)
+- **Resource 1:** [ByteByteGo: How can cache systems go wrong](https://bytebytego.com/guides/how-can-cache-systems-go-wrong)
+- **Resource 2:** [AWS Builders' Library: Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)
+- **Resource 3:** [ByteByteGo: Cache miss attack](https://bytebytego.com/guides/cache-miss-attack)
+- **Task:** Simulate a cache stampede on one hot key. Fix it with Go singleflight.
+
+### ☐ Day 49: Redis deep dive
+
+- **Video:** [System Design: Why is single-threaded Redis so fast?](https://www.youtube.com/watch?v=5TRFpFBccQM) (ByteByteGo)
+- **Resource 1:** [Hello Interview: Redis](https://www.hellointerview.com/learn/system-design/deep-dives/redis)
+- **Resource 2:** [ByteByteGo: Why is redis so fast](https://bytebytego.com/guides/why-is-redis-so-fast)
+- **Resource 3:** [Redis: Probabilistic types](https://redis.io/docs/latest/develop/data-types/probabilistic/)
+- **Task:** Count unique post views with HyperLogLog. Compare memory with a Redis set.
+
+## Week 8: Async and messaging
+
+### ☐ Day 50: Asynchronism
+
+- **Video:** [What is a Message Queue?](https://www.youtube.com/watch?v=xErwDaOc-Gs) (IBM Technology)
+- **Resource 1:** [System Design Primer: Asynchronism](https://github.com/donnemartin/system-design-primer#asynchronism)
+- **Resource 2:** [Karan: Message brokers](https://www.karanpratapsingh.com/courses/system-design/message-brokers)
+- **Resource 3:** [ByteByteGo: How do message queue architectures evolve](https://bytebytego.com/guides/how-do-message-queue-architectures-evolve)
+- **Task:** List iBlog actions that can run async (emails, image resize, notifications). Draw the async flow.
+
+### ☐ Day 51: Queues and pub/sub
+
+- **Video:** [Kafka vs. RabbitMQ vs. Messaging Middleware vs. Pulsar](https://www.youtube.com/watch?v=x4k1XEjNzYQ) (ByteByteGo)
+- **Resource 1:** [Karan: Message queues](https://www.karanpratapsingh.com/courses/system-design/message-queues)
+- **Resource 2:** [Karan: Publish subscribe](https://www.karanpratapsingh.com/courses/system-design/publish-subscribe)
+- **Resource 3:** [ByteByteGo: Types of message queue](https://bytebytego.com/guides/types-of-message-queue)
+- **Task:** Build a queue with Redis Streams and a Go worker with consumer groups and acknowledgements.
+
+### ☐ Day 52: Kafka
+
+- **Video:** [Kafka in 100 Seconds](https://www.youtube.com/watch?v=uvb00oaa3k8) (Fireship)
+- **Resource 1:** [Hello Interview: Kafka](https://www.hellointerview.com/learn/system-design/deep-dives/kafka)
+- **Resource 2:** [ByteByteGo: The ultimate kafka 101 you cannot miss](https://bytebytego.com/guides/the-ultimate-kafka-101-you-cannot-miss)
+- **Resource 3:** [Kafka: Introduction](https://kafka.apache.org/intro)
+- **Task:** Run Kafka locally. Create a topic with 3 partitions and show how 3 consumers in one group share them.
+
+### ☐ Day 53: Delivery semantics and idempotency
+
+- **Video:** [Idempotency - What it is and How to Implement it](https://www.youtube.com/watch?v=XAccGbtl3Z8) (Alex Hyett)
+- **Resource 1:** [AWS Builders' Library: Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+- **Resource 2:** [ByteByteGo: Delivery semantics](https://bytebytego.com/guides/delivery-semantics)
+- **Resource 3:** [ByteByteGo: Top 6 cases to apply idempotency](https://bytebytego.com/guides/top-6-cases-to-apply-idempotency)
+- **Task:** Add an Idempotency-Key middleware to iBlog POST endpoints. Prove a retried request does not create a duplicate.
+
+### ☐ Day 54: Background jobs and back pressure
+
+- **Video:** [Backpressure in Software Development simply explained](https://www.youtube.com/watch?v=3DTSIlj72Qs) (Software Developer Diaries)
+- **Resource 1:** [System Design Primer: Task queues](https://github.com/donnemartin/system-design-primer#task-queues)
+- **Resource 2:** [System Design Primer: Back pressure](https://github.com/donnemartin/system-design-primer#back-pressure)
+- **Resource 3:** [AWS Builders' Library: Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)
+- **Task:** Move image resizing to a background job. Add a queue length limit and show what happens when it is full.
+
+### ☐ Day 55: Real-time: polling, WebSocket, SSE
+
+- **Video:** [Short Polling vs Long Polling vs WebSockets - System Design](https://www.youtube.com/watch?v=ZBM28ZPlin8) (Be A Better Dev)
+- **Resource 1:** [Karan: Long polling websockets server sent events](https://www.karanpratapsingh.com/courses/system-design/long-polling-websockets-server-sent-events)
+- **Resource 2:** [ByteByteGo: Shortlong polling sse websocket](https://bytebytego.com/guides/shortlong-polling-sse-websocket)
+- **Resource 3:** [MDN: Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
+- **Task:** Push new iBlog comments to the browser with SSE in Go.
+
+### ☐ Day 56: Event-driven and outbox
+
+- **Video:** [The transactional outbox pattern in system design interviews](https://www.youtube.com/watch?v=rizhPxLuIlM) (Hello Interview)
+- **Resource 1:** [Karan: Event driven architecture](https://www.karanpratapsingh.com/courses/system-design/event-driven-architecture)
+- **Resource 2:** [microservices.io: Outbox](https://microservices.io/patterns/data/transactional-outbox.html)
+- **Resource 3:** [ByteByteGo: Change data capture key to leverage real time data](https://bytebytego.com/guides/change-data-capture-key-to-leverage-real-time-data)
+- **Task:** Add an outbox table to iBlog. Write a worker that publishes outbox rows to the queue.
+
+## Week 9: Architecture patterns
+
+### ☐ Day 57: Event sourcing
+
+- **Video:** [Event Sourcing Explained](https://www.youtube.com/watch?v=yFjzGRb8NOk) (Drawing Boxes)
+- **Resource 1:** [Karan: Event sourcing](https://www.karanpratapsingh.com/courses/system-design/event-sourcing)
+- **Resource 2:** [ByteByteGo: Differences in event sourcing system design](https://bytebytego.com/guides/differences-in-event-sourcing-system-design)
+- **Resource 3:** [microservices.io: Event sourcing](https://microservices.io/patterns/data/event-sourcing.html)
+- **Task:** Rebuild a user's challenge progress from an event log instead of a status column.
+
+### ☐ Day 58: CQRS
+
+- **Video:** [Mastering CQRS in Just 5 Minutes](https://www.youtube.com/watch?v=SvjdJoNPcHs) (ByteMonk)
+- **Resource 1:** [Karan: Command and query responsibility segregation](https://www.karanpratapsingh.com/courses/system-design/command-and-query-responsibility-segregation)
+- **Resource 2:** [Microsoft Azure Architecture: CQRS](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs)
+- **Resource 3:** [Fowler: CQRS](https://martinfowler.com/bliki/CQRS.html)
+- **Task:** Design a separate read model for the iBlog feed. Explain how it stays in sync with writes.
+
+### ☐ Day 59: Rate limiting
+
+- **Video:** [Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling](https://www.youtube.com/watch?v=YXkOdWBwqaA) (ByteByteGo)
+- **Resource 1:** [Karan: Rate limiting](https://www.karanpratapsingh.com/courses/system-design/rate-limiting)
+- **Resource 2:** [Microsoft Azure Architecture: Rate limiting pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern)
+- **Resource 3:** [Stripe: Rate limiters](https://stripe.com/blog/rate-limiters)
+- **Task:** Write a Redis token bucket rate limiter middleware in Go. Return 429 with Retry-After.
+
+### ☐ Day 60: Circuit breaker
+
+- **Video:** [Circuit Breaker Pattern in Microservices](https://www.youtube.com/watch?v=dJI2saoM5_k) (ByteMonk)
+- **Resource 1:** [Karan: Circuit breaker](https://www.karanpratapsingh.com/courses/system-design/circuit-breaker)
+- **Resource 2:** [Microsoft Azure Architecture: Circuit breaker](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
+- **Resource 3:** [Fowler: Circuit breaker](https://martinfowler.com/bliki/CircuitBreaker.html)
+- **Task:** Wrap iBlog Telegram API calls in a circuit breaker. Show open, half-open and closed states in logs.
+
+### ☐ Day 61: Resiliency patterns
+
+- **Video:** [Top 5 Microservices Resilience Patterns](https://www.youtube.com/watch?v=RfPNuaj5Ax0) (ByteMonk)
+- **Resource 1:** [Microsoft Azure Architecture: Bulkhead](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead)
+- **Resource 2:** [Microsoft Azure Architecture: Strangler fig](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig)
+- **Resource 3:** [ByteByteGo: Resiliency patterns](https://bytebytego.com/guides/resiliency-patterns)
+- **Task:** For bulkhead, sidecar and strangler fig, write one place each could apply in iBlog.
+
+### ☐ Day 62: Performance antipatterns
+
+- **Video:** [What is N+1 Query Problem (JPA/ORM)](https://www.youtube.com/watch?v=A5lprEaWAbQ) (Yeshendra Dhaker)
+- **Resource 1:** [Microsoft Azure Architecture: Performance antipatterns](https://learn.microsoft.com/en-us/azure/architecture/antipatterns/)
+- **Resource 2:** [ByteByteGo: Top 5 common ways to improve api performance](https://bytebytego.com/guides/top-5-common-ways-to-improve-api-performance)
+- **Resource 3:** [ByteByteGo: A cheatsheet on database performance](https://bytebytego.com/guides/a-cheatsheet-on-database-performance)
+- **Task:** Find one N+1 query or chatty I/O in iBlog. Fix it and show the query count before and after.
+
+### ☐ Day 63: Connection pools and concurrency
+
+- **Video:** [Database Connection Pooling: Why It Matters? Essential OS-Level Insights](https://www.youtube.com/watch?v=Vq34xPYZwXg) (Denis Magda)
+- **Resource 1:** [pgx: pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool)
+- **Resource 2:** [ByteByteGo: Concurrency is not parallelism](https://bytebytego.com/guides/concurrency-is-not-parallelism)
+- **Resource 3:** [AWS Builders' Library: Using load shedding to avoid overload](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)
+- **Task:** Load test iBlog with pool sizes 5, 20 and 100. Find where throughput stops growing.
+
+## Week 10: Reliability, monitoring, security
+
+### ☐ Day 64: Timeouts, retries, backoff
+
+- **Video:** [Exponential Backoff Jitter: How Retries Took Down Payments](https://www.youtube.com/watch?v=0rOWJXs31KM) (decoded_developer)
+- **Resource 1:** [AWS Builders' Library: Timeouts retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+- **Resource 2:** [ByteByteGo: How do we retry on failures](https://bytebytego.com/guides/how-do-we-retry-on-failures)
+- **Resource 3:** [Google SRE Book: Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/)
+- **Task:** Write a Go retry helper with exponential backoff, jitter and a max attempt count. Unit test it.
+
+### ☐ Day 65: Disaster recovery
+
+- **Video:** [🔥 The Ultimate Guide to Disaster Recovery: RTO, RPO, & Failover!](https://www.youtube.com/watch?v=OmASCUJEVy8) (ByteMonk)
+- **Resource 1:** [Karan: Disaster recovery](https://www.karanpratapsingh.com/courses/system-design/disaster-recovery)
+- **Resource 2:** [ByteByteGo: Cloud disaster recovery strategies](https://bytebytego.com/guides/cloud-disaster-recovery-strategies)
+- **Resource 3:** [PostgreSQL: Backup](https://www.postgresql.org/docs/current/backup.html)
+- **Task:** Set RTO and RPO for iBlog. Back up Postgres, restore it to a new container, and time it.
+
+### ☐ Day 66: Monitoring
+
+- **Video:** [Metrics, Logs and Traces: What To Observe and  Why](https://www.youtube.com/watch?v=aJpzr8648XE) (Tech Upskill)
+- **Resource 1:** [Google SRE Book: Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/)
+- **Resource 2:** [ByteByteGo: Logging tracing metrics](https://bytebytego.com/guides/logging-tracing-metrics)
+- **Resource 3:** [OpenTelemetry: Observability primer](https://opentelemetry.io/docs/concepts/observability-primer/)
+- **Task:** Build a Grafana dashboard with the 4 golden signals for the iBlog API.
+
+### ☐ Day 67: SLI, SLO, error budget
+
+- **Video:** [SLAs, SLOs, and SLIs EXPLAINED in 7 Minutes (2025)](https://www.youtube.com/watch?v=pouVbehfnqQ) (Better Stack)
+- **Resource 1:** [Google SRE Book: Service level objectives](https://sre.google/sre-book/service-level-objectives/)
+- **Resource 2:** [Karan: SLA, SLO, SLI](https://www.karanpratapsingh.com/courses/system-design/sla-slo-sli)
+- **Resource 3:** [Google SRE Workbook: Implementing SLOs](https://sre.google/workbook/implementing-slos/)
+- **Task:** Define 2 SLOs for the iBlog API (availability and latency). Add an alert when the error budget burns fast.
+
+### ☐ Day 68: OAuth2, OIDC, SSO
+
+- **Video:** [OAuth 2 Explained In Simple Terms](https://www.youtube.com/watch?v=ZV5yTm4pT8g) (ByteByteGo)
+- **Resource 1:** [Karan: OAuth2 and openid connect](https://www.karanpratapsingh.com/courses/system-design/oauth2-and-openid-connect)
+- **Resource 2:** [Karan: Single sign on](https://www.karanpratapsingh.com/courses/system-design/single-sign-on)
+- **Resource 3:** [ByteByteGo: Oauth 20 flows](https://bytebytego.com/guides/oauth-20-flows)
+- **Task:** Draw the iBlog Google login flow step by step, with each token and redirect.
+
+### ☐ Day 69: API security
+
+- **Video:** [Top 12 Tips For API Security](https://www.youtube.com/watch?v=6WZ6S-qmtqY) (ByteByteGo)
+- **Resource 1:** [System Design Primer: Security](https://github.com/donnemartin/system-design-primer#security)
+- **Resource 2:** [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- **Resource 3:** [ByteByteGo: Top 12 tips for api security](https://bytebytego.com/guides/top-12-tips-for-api-security)
+- **Task:** Check iBlog against the OWASP API Top 10. Fix one finding.
+
+### ☐ Day 70: Notification system
+
+- **Video:** [19: Notification Service - Systems Design Interview Questions With Ex-Google SWE](https://www.youtube.com/watch?v=J-5JozlYIqI) (Jordan has no life)
+- **Resource 1:** [ByteByteGo: How does a typical push notification system work](https://bytebytego.com/guides/how-does-a-typical-push-notification-system-work)
+- **Resource 2:** [ByteByteGo: How are notifications pushed to our phones or pcs](https://bytebytego.com/guides/how-are-notifications-pushed-to-our-phones-or-pcs)
+- **Resource 3:** [AWS Builders' Library: Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)
+- **Task:** Design iBlog Telegram notifications with retry, deduplication, user preferences and daily digest.
+
+## Week 11: Interview designs I
+
+### ☐ Day 71: Key technologies
+
+- **Video:** [20 System Design Concepts Explained in 10 Minutes](https://www.youtube.com/watch?v=i53Gi_K3o7I) (NeetCode)
+- **Resource 1:** [Hello Interview: Key technologies](https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies)
+- **Resource 2:** [ByteByteGo: Must know system design building blocks](https://bytebytego.com/guides/must-know-system-design-building-blocks)
+- **Resource 3:** [ByteByteGo: 8 common system design problems and solutions](https://bytebytego.com/guides/8-common-system-design-problems-and-solutions)
+- **Task:** For each key technology, write one use case and one reason not to use it.
+
+### ☐ Day 72: Common patterns
+
+- **Video:** [8 Patterns to Pass Your System Design Interview](https://www.youtube.com/watch?v=Rd_2oviGqnA) (Hello Interview)
+- **Resource 1:** [Hello Interview: Patterns](https://www.hellointerview.com/learn/system-design/in-a-hurry/patterns)
+- **Resource 2:** [ByteByteGo: Top 9 architectural patterns for data and communication flow](https://bytebytego.com/guides/top-9-architectural-patterns-for-data-and-communication-flow)
+- **Resource 3:** [ByteByteGo: 6 software architectural patterns you must know](https://bytebytego.com/guides/6-software-architectural-patterns-you-must-know)
+- **Task:** Make a table: pattern, problem it solves, example system.
+
+### ☐ Day 73: URL shortener
+
+- **Video:** [Beginner System Design Interview: Design Bitly w/ a Ex-Meta Staff Engineer](https://www.youtube.com/watch?v=iUU4O1sWtJA) (Hello Interview)
+- **Resource 1:** [Hello Interview: Bitly](https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly)
+- **Resource 2:** [Karan: URL shortener](https://www.karanpratapsingh.com/courses/system-design/url-shortener)
+- **Resource 3:** [Primer solution: Pastebin](https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md)
+- **Task:** Design it in 45 minutes with a timer. Then build a Go MVP with Postgres and Redis.
+
+### ☐ Day 74: Rate limiter
+
+- **Video:** [Design a Distributed Rate Limiter w/ a Ex-Meta Staff Engineer: System Design Breakdown](https://www.youtube.com/watch?v=MIJFyUPG4Z4) (Hello Interview)
+- **Resource 1:** [Hello Interview: Rate limiter](https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter)
+- **Resource 2:** [Stripe: Rate limiters](https://stripe.com/blog/rate-limiters)
+- **Resource 3:** [Microsoft Azure Architecture: Rate limiting pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern)
+- **Task:** Design a distributed rate limiter for 1M requests per second. Draw it and explain Redis failure handling.
+
+### ☐ Day 75: Payment system
+
+- **Video:** [Design a Payment System - System Design Interview](https://www.youtube.com/watch?v=olfaBgJrUBI) (Code with Lucian)
+- **Resource 1:** [Hello Interview: Payment](https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system)
+- **Resource 2:** [ByteByteGo: Payment system](https://bytebytego.com/guides/payment-system)
+- **Resource 3:** [ByteByteGo: How to avoid double payment](https://bytebytego.com/guides/how-to-avoid-double-payment)
+- **Task:** Design payments with idempotency, a ledger and daily reconciliation.
+
+### ☐ Day 76: Chat system (WhatsApp)
+
+- **Video:** [WHATSAPP System Design: Chat Messaging Systems for Interviews](https://www.youtube.com/watch?v=vvhC64hQZMk) (Gaurav Sen)
+- **Resource 1:** [Hello Interview: WhatsApp](https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp)
+- **Resource 2:** [Karan: Whatsapp](https://www.karanpratapsingh.com/courses/system-design/whatsapp)
+- **Resource 3:** [ByteByteGo: How do we design a chat application like whatsapp facebook messenger or discord](https://bytebytego.com/guides/how-do-we-design-a-chat-application-like-whatsapp-facebook-messenger-or-discord)
+- **Task:** Design 1:1 and group chat with delivery receipts and online status.
+
+### ☐ Day 77: Twitter
+
+- **Video:** [System Design Interview Walkthrough: Design Twitter](https://www.youtube.com/watch?v=Nfa-uUHuFHg) (Hello Interview)
+- **Resource 1:** [Karan: Twitter](https://www.karanpratapsingh.com/courses/system-design/twitter)
+- **Resource 2:** [Primer solution: Twitter](https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README.md)
+- **Resource 3:** [ByteByteGo: Twitter architecture 2022 vs 2012](https://bytebytego.com/guides/twitter-architecture-2022-vs-2012)
+- **Task:** Design the home timeline. Compare fan-out on write vs read for celebrity accounts.
+
+## Week 12: Interview designs II
+
+### ☐ Day 78: News feed
+
+- **Video:** [Design FB News Feed System Design Interview w/ ex: Meta Senior Manager](https://www.youtube.com/watch?v=Qj4-GruzyDU) (Hello Interview)
+- **Resource 1:** [Hello Interview: News feed](https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed)
+- **Resource 2:** [ByteByteGo: How does twitter recommend tweets](https://bytebytego.com/guides/how-does-twitter-recommend-tweets)
+- **Resource 3:** [System Design Primer: Design the twitter timeline and search or facebook feed and search](https://github.com/donnemartin/system-design-primer#design-the-twitter-timeline-and-search-or-facebook-feed-and-search)
+- **Task:** Design a news feed, then compare it with how the iBlog feed works today.
+
+### ☐ Day 79: YouTube / Netflix
+
+- **Video:** [Design Youtube - System Design Interview](https://www.youtube.com/watch?v=jPKTo1iGQiE) (NeetCode)
+- **Resource 1:** [Hello Interview: YouTube](https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube)
+- **Resource 2:** [Karan: Netflix](https://www.karanpratapsingh.com/courses/system-design/netflix)
+- **Resource 3:** [ByteByteGo: How does youtube handle massive video content upload](https://bytebytego.com/guides/how-does-youtube-handle-massive-video-content-upload)
+- **Task:** Design video upload, transcoding and adaptive streaming.
+
+### ☐ Day 80: Google Docs
+
+- **Video:** [Real-Time Collaboration Explained - System Design](https://www.youtube.com/watch?v=EX5uZV3Tzss) (Hello Interview)
+- **Resource 1:** [Hello Interview: Google Docs](https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs)
+- **Resource 2:** [ByteByteGo: How to design google docs](https://bytebytego.com/guides/how-to-design-google-docs)
+- **Resource 3:** [Figma: How multiplayer works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/)
+- **Task:** Design collaborative editing. Explain OT vs CRDT with one example edit.
+
+### ☐ Day 81: Uber
+
+- **Video:** [Design Uber w/ a Ex-Meta Staff Engineer: System Design Interview breakdown](https://www.youtube.com/watch?v=lsKU38RKQSo) (Hello Interview)
+- **Resource 1:** [Hello Interview: Uber](https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber)
+- **Resource 2:** [Karan: Uber](https://www.karanpratapsingh.com/courses/system-design/uber)
+- **Resource 3:** [ByteByteGo: Uber tech stack](https://bytebytego.com/guides/uber-tech-stack)
+- **Task:** Design ride matching with live driver locations.
+
+### ☐ Day 82: Dropbox
+
+- **Video:** [Design Dropbox or Google Drive w/ a Ex-Meta Staff Engineer System Design Interview](https://www.youtube.com/watch?v=_UZ1ngy-kOI) (Hello Interview)
+- **Resource 1:** [Hello Interview: Dropbox](https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox)
+- **Resource 2:** [ByteByteGo: How to upload a large file to s3](https://bytebytego.com/guides/how-to-upload-a-large-file-to-s3)
+- **Resource 3:** [Dropbox: Streaming file sync](https://dropbox.tech/infrastructure/streaming-file-synchronization)
+- **Task:** Design file sync with chunking, deduplication and presigned upload URLs.
+
+### ☐ Day 83: Ticketmaster
+
+- **Video:** [System Design Interview: Design Ticketmaster w/ a Ex-Meta Staff Engineer](https://www.youtube.com/watch?v=fhdPyoO6aXI) (Hello Interview)
+- **Resource 1:** [Hello Interview: Ticketmaster](https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster)
+- **Resource 2:** [ByteByteGo: Pessimistic vs optimistic locking](https://bytebytego.com/guides/pessimistic-vs-optimistic-locking)
+- **Resource 3:** [Hello Interview: Contention](https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention)
+- **Task:** Design seat booking that never double-books under a 1M-user traffic spike.
+
+### ☐ Day 84: Review: redo one design
+
+- **Video:** [How to Answer System Design Interview Questions (Complete Guide)](https://www.youtube.com/watch?v=L9TfZdODuFQ) (Aced (formerly Exponent))
+- **Resource 1:** [Awesome System Design](https://github.com/ashishps1/awesome-system-design-resources)
+- **Resource 2:** [ByteByteGo: A cheat sheet for system designs](https://bytebytego.com/guides/a-cheat-sheet-for-system-designs)
+- **Resource 3:** [Hello Interview: Delivery](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+- **Task:** Pick one design from weeks 11-12 and redo it from memory in 30 minutes. Compare with your first attempt.
+
+## Week 13: Interview designs III and distributed systems
+
+### ☐ Day 85: Web crawler
+
+- **Video:** [Design a Web Crawler System Design Interview w/ a Ex-Meta Staff Engineer](https://www.youtube.com/watch?v=krsuaUp__pM) (Hello Interview)
+- **Resource 1:** [Hello Interview: Web crawler](https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler)
+- **Resource 2:** [Primer solution: Web crawler](https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/web_crawler/README.md)
+- **Resource 3:** [ByteByteGo: How to avoid crawling duplicate urls at google scale](https://bytebytego.com/guides/how-to-avoid-crawling-duplicate-urls-at-google-scale)
+- **Task:** Design a crawler for 1B pages with politeness and URL deduplication.
+
+### ☐ Day 86: Proximity search (Yelp)
+
+- **Video:** [FAANG System Design Interview: Design A Location Based Service (Yelp, Google Places)](https://www.youtube.com/watch?v=M4lR_Va97cQ) (ByteByteGo)
+- **Resource 1:** [Hello Interview: Yelp](https://www.hellointerview.com/learn/system-design/problem-breakdowns/yelp)
+- **Resource 2:** [Karan: Geohashing and quadtrees](https://www.karanpratapsingh.com/courses/system-design/geohashing-and-quadtrees)
+- **Resource 3:** [ByteByteGo: Proximity service](https://bytebytego.com/guides/proximity-service)
+- **Task:** Implement geohash encoding in Go and use it to find nearby places.
+
+### ☐ Day 87: Top-K
+
+- **Video:** [Top-K System Design Interview Breakdown w/ Ex-Meta Senior Manager](https://www.youtube.com/watch?v=y-tA2NW4LNY) (Hello Interview)
+- **Resource 1:** [Hello Interview: Top-K](https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k)
+- **Resource 2:** [Primer solution: Sales rank](https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/sales_rank/README.md)
+- **Resource 3:** [Redis: Count-min sketch](https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/)
+- **Task:** Design trending iBlog posts for the last hour, day and week.
+
+### ☐ Day 88: Job scheduler
+
+- **Video:** [20: Distributed Job Scheduler - Systems Design Interview Questions With Ex-Google SWE](https://www.youtube.com/watch?v=pzDwYHRzEnk) (Jordan has no life)
+- **Resource 1:** [Hello Interview: Job scheduler](https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler)
+- **Resource 2:** [ByteByteGo: Top 6 cloud messaging patterns](https://bytebytego.com/guides/top-6-cloud-messaging-patterns)
+- **Resource 3:** [AWS Builders' Library: Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)
+- **Task:** Design a scheduler for iBlog challenge reminders that runs each job exactly once.
+
+### ☐ Day 89: Ad click aggregator
+
+- **Video:** [Design an Ad Click Aggregator w/ a Ex-Meta Staff Engineer System Design Interview](https://www.youtube.com/watch?v=Zcv_899yqhI) (Hello Interview)
+- **Resource 1:** [Hello Interview: Ad click](https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator)
+- **Resource 2:** [ByteByteGo: Data pipelines overview](https://bytebytego.com/guides/data-pipelines-overview)
+- **Resource 3:** [Flink: Time and watermarks](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/)
+- **Task:** Design click counting per minute. Explain batch vs stream and how late events are handled.
+
+### ☐ Day 90: MapReduce
+
+- **Video:** [MapReduce - Computerphile](https://www.youtube.com/watch?v=cvhKoniK5Uo) (Computerphile)
+- **Resource 1:** [MIT 6.5840](https://pdos.csail.mit.edu/6.824/schedule.html)
+- **Resource 2:** [Paper: MapReduce](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/)
+- **Resource 3:** [ByteByteGo: 25 papers that completely transformed the computer world](https://bytebytego.com/guides/25-papers-that-completely-transformed-the-computer-world)
+- **Task:** Complete MIT 6.5840 Lab 1 (MapReduce) in Go.
+
+### ☐ Day 91: Raft consensus
+
+- **Video:** [Raft lecture (Raft user study)](https://www.youtube.com/watch?v=YbZ3zDzDnrw) (Diego Ongaro)
+- **Resource 1:** [raft.github.io](https://raft.github.io/)
+- **Resource 2:** [Paper: Raft](https://raft.github.io/raft.pdf)
+- **Resource 3:** [MIT 6.5840](https://pdos.csail.mit.edu/6.824/schedule.html)
+- **Task:** In the Raft visualization, run leader crash, network split and log conflict. Explain each outcome.
+
+## Week 14: Production engineering
+
+### ☐ Day 92: Scalability case studies
+
+- **Video:** [How Discord Stores TRILLIONS of Messages](https://www.youtube.com/watch?v=O3PwuzCvAjI) (ByteByteGo)
+- **Resource 1:** [Awesome Scalability](https://github.com/binhnguyennus/awesome-scalability)
+- **Resource 2:** [ByteByteGo: 100x postgres scaling at figma](https://bytebytego.com/guides/100x-postgres-scaling-at-figma)
+- **Resource 3:** [ByteByteGo: How discord stores trillions of messages](https://bytebytego.com/guides/how-discord-stores-trillions-of-messages)
+- **Task:** Read 2 case studies. Post what problem they hit and how they solved it.
+
+### ☐ Day 93: High Scalability
+
+- **Video:** [Netflix Tech Stack](https://www.youtube.com/watch?v=S4tLX3kq4Ik) (ByteByteGo)
+- **Resource 1:** [High Scalability](https://highscalability.com)
+- **Resource 2:** [ByteByteGo: Netflixs overall architecture](https://bytebytego.com/guides/netflixs-overall-architecture)
+- **Resource 3:** [ByteByteGo: Airbnb artchitectural evolution](https://bytebytego.com/guides/airbnb-artchitectural-evolution)
+- **Task:** Analyze one real architecture. Draw it and name 3 trade-offs it made.
+
+### ☐ Day 94: AWS Builders' Library
+
+- **Video:** [AWS re:Invent 2024 - How Netflix handles sudden load spikes in the cloud (NFX301)](https://www.youtube.com/watch?v=TkFyZyxFRBM) (AWS Events)
+- **Resource 1:** [AWS Builders' Library: Builders library](https://aws.amazon.com/builders-library/)
+- **Resource 2:** [AWS Builders' Library: Using load shedding to avoid overload](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)
+- **Resource 3:** [AWS Builders' Library: Avoiding fallback in distributed systems](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
+- **Task:** Read 2 articles. Apply one idea to iBlog and post the change.
+
+### ☐ Day 95: SRE in production
+
+- **Video:** [Why Microsoft 365 Couldn't Come Back: Cascading Failures & Thundering Herds](https://www.youtube.com/watch?v=Bd_BJjKC60g) (System Design School)
+- **Resource 1:** [Google SRE Books](https://sre.google/books/)
+- **Resource 2:** [Google SRE Book: Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/)
+- **Resource 3:** [Google SRE Book: Postmortem culture](https://sre.google/sre-book/postmortem-culture/)
+- **Task:** Write a postmortem for a past iBlog incident using the SRE template.
+
+### ☐ Day 96: iBlog design doc: problems
+
+- **Video:** [Design Doc: Forgotten Art of Thinking Before Building](https://www.youtube.com/watch?v=XS5avLncLMo) (AltexSoft)
+- **Resource 1:** [Google: Design docs](https://www.industrialempathy.com/posts/design-docs-at-google/)
+- **Resource 2:** [ByteByteGo: How to scale a website to support millions of users](https://bytebytego.com/guides/how-to-scale-a-website-to-support-millions-of-users)
+- **Resource 3:** [ByteByteGo: A crash course on architectural scalability](https://bytebytego.com/guides/a-crash-course-on-architectural-scalability)
+- **Task:** Write the problem section: what breaks in iBlog at 10x and 100x, with numbers.
+
+### ☐ Day 97: iBlog design doc: solution
+
+- **Video:** [System Design Was HARD - Until You Knew the Trade-Offs](https://www.youtube.com/watch?v=1nENigGr-a0) (ByteByteGo)
+- **Resource 1:** [Hello Interview: Delivery](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+- **Resource 2:** [ByteByteGo: System design blueprint the ultimate guide](https://bytebytego.com/guides/system-design-blueprint-the-ultimate-guide)
+- **Resource 3:** [ByteByteGo: 10 system design tradeoffs you cannot ignore](https://bytebytego.com/guides/10-system-design-tradeoffs-you-cannot-ignore)
+- **Task:** Write the solution section: new architecture diagram, migration steps, risks.
+
+### ☐ Day 98: Mock interview 1
+
+- **Video:** [How to Answer System Design Interview Questions (Complete Guide)](https://www.youtube.com/watch?v=L9TfZdODuFQ) (Aced (formerly Exponent))
+- **Resource 1:** [Hello Interview: Delivery](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+- **Resource 2:** [Pramp](https://www.pramp.com/)
+- **Resource 3:** [ByteByteGo: How to ace system design interviews like a boss](https://bytebytego.com/guides/how-to-ace-system-design-interviews-like-a-boss)
+- **Task:** Do a 45-minute mock on a random design. Record yourself and list 3 mistakes.
+
+## Week 15: Final
+
+### ☐ Day 99: Mock interview 2
+
+- **Video:** [How to Answer System Design Interview Questions (Complete Guide)](https://www.youtube.com/watch?v=L9TfZdODuFQ) (Aced (formerly Exponent))
+- **Resource 1:** [Hello Interview: Delivery](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+- **Resource 2:** [Pramp](https://www.pramp.com/)
+- **Resource 3:** [ByteByteGo: My recommended materials for cracking your next technical interview](https://bytebytego.com/guides/my-recommended-materials-for-cracking-your-next-technical-interview)
+- **Task:** Do another 45-minute mock on a new design. Check that the 3 mistakes from mock 1 are fixed.
+
+### ☐ Day 100: Capstone
+
+- **Video:** [What Is A Design Doc In Software Engineering? (full example)](https://www.youtube.com/watch?v=bgHL41e7vgI) (Clément Mihailescu)
+- **Resource 1:** [ByteByteGo System Design 101](https://github.com/ByteByteGoHq/system-design-101)
+- **Resource 2:** [Google: Design docs](https://www.industrialempathy.com/posts/design-docs-at-google/)
+- **Resource 3:** [roadmap.sh](https://roadmap.sh/system-design)
+- **Task:** Publish the iBlog design doc as a blog post and close the challenge with a 100-day summary.
