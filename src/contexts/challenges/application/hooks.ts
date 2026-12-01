@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { nextPageRequest, type PageRequest } from "@/shared/http";
-import type { ChallengeInput, ReminderSettings } from "../domain/challenges";
+import type { ChallengePatch, ReminderSettings } from "../domain/challenges";
 import { type Plan, type PlanDayInput, withTick } from "../domain/plan";
 import { challengesRepository, type Tab } from "../infrastructure/challengesRepository";
 
@@ -48,7 +48,7 @@ export function useChallengeMutations() {
   return {
     create: useMutation({ mutationFn: challengesRepository.create, onSuccess: refresh }),
     update: useMutation({
-      mutationFn: ({ id, body }: { id: number; body: Omit<ChallengeInput, "days"> }) => challengesRepository.update(id, body),
+      mutationFn: ({ id, body }: { id: number; body: ChallengePatch }) => challengesRepository.update(id, body),
       onSuccess: refresh,
     }),
     setReminders: useMutation({

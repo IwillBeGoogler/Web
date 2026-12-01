@@ -2,7 +2,7 @@ import { z } from "zod";
 import { http } from "@/shared/api";
 import { dataEnvelope, type PageRequest, pageEnvelope } from "@/shared/http";
 import {
-  type ChallengeInput,
+  type ChallengePatch,
   certificateSchema,
   challengeSchema,
   detailSchema,
@@ -45,8 +45,7 @@ export const challengesRepository = {
     }
   },
   create: async (body: NewChallenge) => (await http("/challenges", { method: "POST", body, schema: dataEnvelope(challengeSchema) })).data,
-  update: async (id: number, body: Omit<ChallengeInput, "days">) =>
-    (await http(`/challenges/${id}`, { method: "PATCH", body, schema: dataEnvelope(challengeSchema) })).data,
+  update: async (id: number, body: ChallengePatch) => (await http(`/challenges/${id}`, { method: "PATCH", body, schema: dataEnvelope(challengeSchema) })).data,
   remove: (id: number) => http(`/challenges/${id}`, { method: "DELETE" }).then(done),
   setReminders: (id: number, body: ReminderSettings) => http(`/challenges/${id}`, { method: "PATCH", body }).then(done),
   follow: (id: number, on: boolean) => http(`/challenges/${id}/follow`, { method: on ? "POST" : "DELETE" }).then(done),

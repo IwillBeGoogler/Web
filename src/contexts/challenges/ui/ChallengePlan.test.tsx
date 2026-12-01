@@ -59,6 +59,18 @@ describe("challenge plan", () => {
     expect(screen.queryByLabelText("Load from a .md file")).not.toBeInTheDocument();
   });
 
+  it("counts down before the first day", async () => {
+    i18n.set("en");
+    serve();
+    server.use(
+      http.get(api("/challenges/1"), () => HttpResponse.json({ data: { ...challenge, start_date: "2999-01-01", stats: { ...challenge.stats, today: 0 } } })),
+    );
+    await renderRouted(<ChallengePage id={1} />);
+    expect(await screen.findByRole("timer")).toHaveTextContent("seconds");
+    expect(screen.getByRole("heading", { name: "Starts on 2999-01-01" })).toBeInTheDocument();
+    expect(screen.getByText("Not started")).toBeInTheDocument();
+  });
+
   it("ticks at once and sends it", async () => {
     i18n.set("en");
     signIn();

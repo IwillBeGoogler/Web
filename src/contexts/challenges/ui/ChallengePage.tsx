@@ -15,6 +15,7 @@ import { canClaim } from "../domain/challenges";
 import { ChallengeForm } from "./ChallengeForm";
 import { ChallengeQr } from "./ChallengeQr";
 import { ChallengeActions, ReminderPanel } from "./ChallengeSocial";
+import { Countdown } from "./Countdown";
 import { Heatmap } from "./Heatmap";
 import { PlanList } from "./PlanList";
 import { PlanUpload } from "./PlanUpload";
@@ -44,7 +45,7 @@ export function ChallengePage({ id }: { id: number }) {
     [t("challenge.stat.done"), `${s.days_done}/${c.days}`],
     [t("challenge.stat.streak"), s.current_streak],
     [t("challenge.stat.best"), s.best_streak],
-    [t("challenge.stat.today"), s.ended ? t("challenge.ended") : `${s.today}/${c.days}`],
+    [t("challenge.stat.today"), s.ended ? t("challenge.ended") : s.today ? `${s.today}/${c.days}` : t("challenge.notStarted")],
   ];
   return (
     <>
@@ -86,6 +87,7 @@ export function ChallengePage({ id }: { id: number }) {
           </div>
         ))}
       </dl>
+      <Countdown challenge={c} />
       {plan ? <TodayPlan challenge={c} plan={plan} /> : null}
       {c.certificate_id ? (
         <p className="mt-6">

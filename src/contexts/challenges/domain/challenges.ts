@@ -111,12 +111,49 @@ export const challengeInputSchema = z.object({
     .min(MIN_DAYS, msg("challenge.err.days"))
     .max(MAX_DAYS, msg("challenge.err.days")),
   visibility: visibilitySchema,
+  start_date: z.iso.date(msg("challenge.err.startDate")),
 });
 export type ChallengeInput = z.infer<typeof challengeInputSchema>;
 export type ReminderSettings = { reminders?: boolean; remind_at?: string };
 export type NewChallenge = ChallengeInput & { timezone: string };
+/** A start date is sent only when it is chosen or moved. */
+export type ChallengePatch = Omit<ChallengeInput, "days" | "start_date"> & { start_date?: string };
 
 export const localTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+export const MAX_START_AHEAD = 365;
+
+/** The calendar date "YYYY-MM-DD" in the zone, `ahead` days from now. */
+export function dateIn(zone: string, now = Date.now(), ahead = 0) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now + ahead * 86_400_000);
+}
+
+/** The instant the date begins in the zone, in epoch milliseconds. */
+export function startsAt(date: string, zone: string) {
+  const wall = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+  const offset = (at: number) => {
+    const p = Object.fromEntries(wall.formatToParts(at).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year ?? 0, (p.month ?? 1) - 1, p.day ?? 1, p.hour ?? 0, p.minute ?? 0, p.second ?? 0) - at;
+  };
+  const utc = Date.parse(`${date}T00:00:00Z`);
+  // the second pass settles a clock change between the guess and the result
+  return utc - offset(utc - offset(utc));
+}
+
+/** Whole days, hours, minutes and seconds left; zeros once passed. */
+export function timeLeft(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return { days: Math.floor(s / 86_400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
+}
 
 export type Cell = { n: number; date: string; state: "done" | "missed" | "today" | "future"; entry: Day | undefined };
 
