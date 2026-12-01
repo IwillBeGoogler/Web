@@ -35,7 +35,7 @@ describe("challengesRepository", () => {
       http.delete(api("/challenges/1"), ok),
     );
     const input = { title: "Go", description: "", visibility: "public" as const };
-    expect((await challengesRepository.create({ ...input, days: 30, timezone: "UTC" })).id).toBe(1);
+    expect((await challengesRepository.create({ ...input, days: 30, timezone: "UTC", start_date: "2026-12-05" })).id).toBe(1);
     expect((await challengesRepository.update(1, input)).id).toBe(1);
     await challengesRepository.remove(1);
   });

@@ -1,9 +1,12 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Wordmark } from "@/app/layout/Logo";
+import { Catalog } from "@/contexts/challenges/ui/Catalog";
 import { CertificatePage } from "@/contexts/challenges/ui/CertificatePage";
 import { ChallengeForm } from "@/contexts/challenges/ui/ChallengeForm";
 import { ChallengePage } from "@/contexts/challenges/ui/ChallengePage";
 import { ChallengesList } from "@/contexts/challenges/ui/ChallengesList";
+import { InvitePage } from "@/contexts/challenges/ui/InvitePage";
+import { ReportPage } from "@/contexts/challenges/ui/ReportPage";
 import { useHead } from "@/shared/head";
 import { useT } from "@/shared/i18n";
 
@@ -40,6 +43,33 @@ export function ChallengeRoute({ id }: { id: number }) {
   return (
     <Shell>
       <ChallengePage key={id} id={id} />
+    </Shell>
+  );
+}
+
+export function ReportRoute({ id }: { id: number }) {
+  return (
+    <Shell>
+      <ReportPage key={id} id={id} />
+    </Shell>
+  );
+}
+
+export function CatalogRoute() {
+  const t = useT();
+  useHead({ title: t("challenge.catalog"), description: t("challenge.catalog.lead") });
+  return (
+    <Shell>
+      <Catalog />
+    </Shell>
+  );
+}
+
+export function InviteRoute() {
+  const token = useLocation({ select: (l) => l.hash });
+  return (
+    <Shell>
+      <InvitePage key={token} token={token} />
     </Shell>
   );
 }

@@ -8,7 +8,7 @@ import { toast } from "@/shared/ui/toast";
 import { useReport } from "../application/hooks";
 import { type ReportInput, type ReportTarget, reasonLabels, reasons, reportSchema } from "../domain/report";
 
-const what = { post: "story", comment: "response", user: "account", diagram: "diagram" } as const;
+const what = { post: "story", comment: "response", user: "account", diagram: "diagram", challenge_comment: "comment" } as const;
 
 export function ReportDialog({ target, onClose }: { target: ReportTarget | null; onClose: () => void }) {
   const m = useReport();

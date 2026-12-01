@@ -4,6 +4,7 @@ import { FileQuestionIcon, ListIcon, MailIcon, MoreHorizontalIcon, PenLineIcon, 
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
 import { followersQuery, useRelation } from "@/contexts/account/application/hooks";
+import { ProfileBadges } from "@/contexts/challenges/ui/ProfileBadges";
 import { userListsQuery } from "@/contexts/collections/application/hooks";
 import { ListCard } from "@/contexts/collections/ui/Lists";
 import { UserSeries } from "@/contexts/collections/ui/Series";
@@ -247,6 +248,7 @@ export function ProfilePage({ username }: { username: string }) {
         </div>
       </header>
       <main id="main" className="mx-auto min-w-0 max-w-feed px-4 pb-24 md:px-0">
+        <ProfileBadges username={p.username} />
         <div className="sticky top-14 z-30 -mx-4 mt-8 mb-3 border-b border-line bg-surface px-4 py-3 md:mx-0 md:px-0">
           <Lens
             label="Profile section"

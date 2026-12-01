@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { nextPageRequest, type PageRequest } from "@/shared/http";
-import type { ChallengeInput, ReminderSettings } from "../domain/challenges";
+import type { ChallengePatch, DayLog, ReminderSettings } from "../domain/challenges";
 import { type Plan, type PlanDayInput, withTick } from "../domain/plan";
 import { challengesRepository, type Tab } from "../infrastructure/challengesRepository";
 
@@ -48,7 +48,7 @@ export function useChallengeMutations() {
   return {
     create: useMutation({ mutationFn: challengesRepository.create, onSuccess: refresh }),
     update: useMutation({
-      mutationFn: ({ id, body }: { id: number; body: Omit<ChallengeInput, "days"> }) => challengesRepository.update(id, body),
+      mutationFn: ({ id, body }: { id: number; body: ChallengePatch }) => challengesRepository.update(id, body),
       onSuccess: refresh,
     }),
     setReminders: useMutation({
@@ -115,5 +115,17 @@ export function usePlanTick(id: number, own: boolean) {
     onError: (_, v) => apply(v, !v.done),
     // the owner's tick can pass today, which changes the challenge's progress
     onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: key }), own && qc.invalidateQueries({ queryKey: challengeQuery(id).queryKey })]),
+  });
+}
+
+/** Keyed by the viewer: the owner's private notes must not outlive a sign-out. */
+export const logsQuery = (id: number, viewerId: number) =>
+  queryOptions({ queryKey: ["challenges", "logs", id, viewerId], queryFn: ({ signal }) => challengesRepository.logs(id, signal) });
+
+export function useSaveLog(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (log: DayLog) => challengesRepository.saveLog(id, log),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["challenges", "logs", id] }),
   });
 }

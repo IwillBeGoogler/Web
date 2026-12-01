@@ -11,13 +11,18 @@ import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState, Loading } from "@/shared/ui/states";
 import { toast } from "@/shared/ui/toast";
 import { challengeQuery, planQuery, useChallengeMutations } from "../application/hooks";
-import { canClaim } from "../domain/challenges";
+import { canClaim, cells, needsComeback } from "../domain/challenges";
 import { ChallengeForm } from "./ChallengeForm";
 import { ChallengeQr } from "./ChallengeQr";
 import { ChallengeActions, ReminderPanel } from "./ChallengeSocial";
+import { Countdown } from "./Countdown";
 import { Heatmap } from "./Heatmap";
-import { PlanList } from "./PlanList";
+import { Leaderboard } from "./Leaderboard";
+import { MissedDays } from "./MissedDays";
+import { OwnerTools } from "./OwnerTools";
+import { type Focus, PlanList } from "./PlanList";
 import { PlanUpload } from "./PlanUpload";
+import { Badges, ResultActions, WeekdayStats } from "./Results";
 import { TelegramPanel } from "./TelegramPanel";
 import { TodayPlan } from "./TodayPlan";
 
@@ -30,6 +35,7 @@ export function ChallengePage({ id }: { id: number }) {
   const plan = useQuery(planQuery(id)).data;
   const { remove, claim } = useChallengeMutations();
   const [editing, setEditing] = useState(false);
+  const [focus, setFocus] = useState<Focus>();
   useHead({ title: q.data?.title, description: q.data?.description || undefined, noindex: q.data?.visibility === "private" });
   if (q.isPending)
     return (
@@ -40,11 +46,14 @@ export function ChallengePage({ id }: { id: number }) {
   if (q.isError) return <EmptyState icon={FlameIcon} heading="h1" title={t("challenge.notFound")} />;
   const c = q.data;
   const s = c.stats;
+  const days = cells(c, plan);
+  const late = days.filter((d) => d.state === "late" || d.late).length;
+  const open = (day: number) => setFocus({ day });
   const stats: [string, string | number][] = [
     [t("challenge.stat.done"), `${s.days_done}/${c.days}`],
     [t("challenge.stat.streak"), s.current_streak],
     [t("challenge.stat.best"), s.best_streak],
-    [t("challenge.stat.today"), s.ended ? t("challenge.ended") : `${s.today}/${c.days}`],
+    [t("challenge.stat.today"), s.ended ? t("challenge.ended") : s.today ? `${s.today}/${c.days}` : t("challenge.notStarted")],
   ];
   return (
     <>
@@ -93,6 +102,11 @@ export function ChallengePage({ id }: { id: number }) {
           </div>
         ))}
       </dl>
+      {late ? <p className="mt-2 font-mono text-[12px] text-muted">{t("challenge.learned", { n: s.days_done + late, of: c.days, late })}</p> : null}
+      <Badges bestStreak={s.best_streak} />
+      {s.paused ? <p className="panel mt-6 p-4">{t("challenge.pause.now")}</p> : null}
+      {me?.id === c.user_id && !s.ended && needsComeback(days) ? <p className="panel mt-6 p-4">{t("challenge.comeback")}</p> : null}
+      <Countdown challenge={c} />
       {plan ? <TodayPlan challenge={c} plan={plan} /> : null}
       {c.certificate_id ? (
         <p className="mt-6">
@@ -120,10 +134,20 @@ export function ChallengePage({ id }: { id: number }) {
         </p>
       ) : null}
       <section className="mt-8">
-        <Heatmap challenge={c} />
+        <Heatmap challenge={c} plan={plan} onOpen={open} />
         <p className="mt-2 font-mono text-[11px] text-muted">{t("challenge.rule")}</p>
       </section>
-      {plan ? <PlanList challenge={c} plan={plan} /> : null}
+      {plan ? <MissedDays cells={days} plan={plan} onOpen={open} /> : null}
+      {plan ? <PlanList challenge={c} plan={plan} focus={focus} /> : null}
+      <WeekdayStats cells={days} />
+      <p className="mt-6">
+        <Link to="/challenges/$id/report" params={{ id: String(c.id) }} className="underline underline-offset-2">
+          {t("challenge.report")}
+        </Link>
+      </p>
+      <ResultActions challenge={c} plan={plan} cells={days} />
+      {c.visibility === "public" ? <Leaderboard id={c.copied_from?.id ?? c.id} /> : null}
+      {me?.id === c.user_id ? <OwnerTools key={c.id} challenge={c} planned={!!plan?.days.length} /> : null}
       {me?.id === c.user_id && !s.ended ? <ReminderPanel challenge={c} /> : null}
       {me?.id === c.user_id || c.is_following ? <TelegramPanel className="mt-4" /> : null}
       {me?.id === c.user_id && plan ? <PlanUpload challenge={c} days={plan.days} /> : null}

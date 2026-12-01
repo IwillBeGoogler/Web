@@ -33,6 +33,11 @@ export function ChallengesList() {
         )}
       </header>
       <p className="mt-2 text-sm text-muted">{t("challenge.lead")}</p>
+      <p className="mt-2 text-sm">
+        <Link to="/challenges/catalog" className="underline underline-offset-2">
+          {t("challenge.catalog")}
+        </Link>
+      </p>
       {me ? (
         <Tabs
           className="mt-5"

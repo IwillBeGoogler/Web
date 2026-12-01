@@ -11,7 +11,7 @@ export function TodayPlan({ challenge: c, plan }: { challenge: ChallengeDetail; 
   const t = useT();
   const { me } = useMe();
   const day = plan.days.find((d) => d.day === c.stats.today);
-  if (!day) return null;
+  if (!day || c.stats.paused) return null;
   const own = me?.id === c.user_id;
   return (
     <section className="panel mt-8 p-4" aria-labelledby="plan-today">

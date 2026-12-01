@@ -18,8 +18,11 @@ export function PlanChecklist({ challenge: c, plan, day }: { challenge: Challeng
   const tick = usePlanTick(c.id, own);
   const mine = new Set(plan.my_checks[day.day]);
   const theirs = new Set(own ? [] : plan.owner_checks[day.day]);
+  // the server refuses the owner's ticks on days still to come
+  const locked = own && !c.stats.ended && day.day > c.stats.today;
   return (
     <ul className="border-t border-line">
+      {locked ? <li className="pt-3 font-mono text-[11px] text-muted">{t("challenge.plan.locked")}</li> : null}
       {day.items.map((i) => {
         const Icon = ICONS[i.kind];
         return (
@@ -29,6 +32,8 @@ export function PlanChecklist({ challenge: c, plan, day }: { challenge: Challeng
               className="mt-1 size-4 shrink-0 accent-[var(--color-accent)]"
               aria-label={`${t(`challenge.plan.kind.${i.kind}`)}: ${i.text}`}
               checked={!!me && mine.has(i.key)}
+              // an earlier tick can still be removed
+              disabled={locked && !mine.has(i.key)}
               onChange={(e) => (me ? tick.mutate({ day: day.day, key: i.key, done: e.target.checked }, { onError: toast.error }) : authDialog.open("signin"))}
             />
             <Icon className="mt-1 size-4 shrink-0 text-muted" aria-hidden />

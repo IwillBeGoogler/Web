@@ -8,6 +8,7 @@ import { renderRouted } from "@/test/render";
 import { api, server } from "@/test/server";
 import sd100 from "../domain/__fixtures__/sd100.txt?raw";
 import { ChallengePage } from "./ChallengePage";
+import { ReportPage } from "./ReportPage";
 
 const challenge = {
   id: 1,
@@ -35,6 +36,7 @@ const serve = (data: unknown = plan) =>
   server.use(
     http.get(api("/challenges/1"), () => HttpResponse.json({ data: challenge })),
     http.get(api("/challenges/1/plan"), () => HttpResponse.json({ data })),
+    http.get(api("/challenges/1/logs"), () => HttpResponse.json({ data: [] })),
   );
 const task = () => screen.findByRole("checkbox", { name: "Task: Do 2" });
 
@@ -53,10 +55,74 @@ describe("challenge plan", () => {
     expect(screen.queryByRole("checkbox", { name: "Task: Do 1" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Watch 2" })).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByText("1/2 done")).toBeInTheDocument();
-    expect(screen.getByText("Topic 1")).toBeInTheDocument();
+    expect(screen.getByText("Topic 1", { selector: "summary span" })).toBeInTheDocument();
     expect(screen.getByText("This week")).toBeInTheDocument();
     expect(screen.getByText("Topic 2", { selector: "summary span" }).closest("li")).toHaveAttribute("aria-current", "date");
     expect(screen.queryByLabelText("Load from a .md file")).not.toBeInTheDocument();
+  });
+
+  it("marks late days, lists the missed ones and opens a day from the heatmap", async () => {
+    i18n.set("en");
+    signIn();
+    serve({ days: [day(1), day(2), day(3), day(4)], owner_checks: { "1": ["video1", "task1"], "2": ["video2"] }, my_checks: {} });
+    server.use(
+      http.get(api("/me"), () => HttpResponse.json({ data: { ...me, id: 99 } })),
+      http.get(api("/challenges/1"), () => HttpResponse.json({ data: { ...challenge, stats: { ...challenge.stats, today: 3 } } })),
+    );
+    const { user } = await renderRouted(<ChallengePage id={1} />);
+    expect(await screen.findByRole("button", { name: "Day 1, 2026-02-27: late" })).toBeInTheDocument();
+    expect(screen.getByText(/Learned 1\/100, 1 of them late/)).toBeInTheDocument();
+    expect(screen.getByText("1 past days to catch up")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Day 4, 2026-03-02: upcoming" }));
+    expect(await screen.findByRole("checkbox", { name: "Task: Do 4" })).toBeDisabled();
+  });
+
+  it("reports totals, badges and weekdays", async () => {
+    i18n.set("en");
+    serve();
+    server.use(http.get(api("/challenges/1"), () => HttpResponse.json({ data: { ...challenge, stats: { ...challenge.stats, best_streak: 8 } } })));
+    await renderRouted(<ReportPage id={1} />);
+    expect(await screen.findByRole("heading", { name: "Results" })).toBeInTheDocument();
+    expect(screen.getByText("7 day streak")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "By weekday" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Download results (.md)" })).toBeInTheDocument();
+  });
+
+  it("saves the owner's private note, time and proof", async () => {
+    i18n.set("en");
+    signIn();
+    let sent: unknown;
+    serve();
+    server.use(
+      http.get(api("/me"), () => HttpResponse.json({ data: { ...me, id: 99 } })),
+      http.get(api("/challenges/1/logs"), () => HttpResponse.json({ data: [{ day: 2, note: "old", minutes: 10 }] })),
+      http.put(api("/challenges/1/logs/2"), async ({ request }) => {
+        sent = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = await renderRouted(<ChallengePage id={1} />);
+    await user.click(await screen.findByRole("button", { name: "Day 2, 2026-02-28: today" }));
+    const note = await screen.findByLabelText("My note (only you see it)");
+    expect(note).toHaveValue("old");
+    await user.type(screen.getByLabelText("Proof link"), "http://x");
+    expect(screen.getByText(/https/, { selector: "p.text-danger" })).toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Proof link"));
+    await user.type(screen.getByLabelText("Proof link"), "https://example.com/pr");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toEqual({ note: "old", minutes: 10, proof_url: "https://example.com/pr" }));
+  });
+
+  it("counts down before the first day", async () => {
+    i18n.set("en");
+    serve();
+    server.use(
+      http.get(api("/challenges/1"), () => HttpResponse.json({ data: { ...challenge, start_date: "2999-01-01", stats: { ...challenge.stats, today: 0 } } })),
+    );
+    await renderRouted(<ChallengePage id={1} />);
+    expect(await screen.findByRole("timer")).toHaveTextContent("seconds");
+    expect(screen.getByRole("heading", { name: "Starts on 2999-01-01" })).toBeInTheDocument();
+    expect(screen.getByText("Not started")).toBeInTheDocument();
   });
 
   it("ticks at once and sends it", async () => {
@@ -205,7 +271,7 @@ describe("challenge plan", () => {
     );
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const { user } = await renderRouted(<ChallengePage id={1} />);
-    expect(await screen.findByRole("img", { name: "Day 1, 2026-02-27: done" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Day 1, 2026-02-27: done" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Copied from @b: Origin" })).toBeInTheDocument();
     expect(screen.getByText(/Copies: 2/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Copy to my challenges" }));

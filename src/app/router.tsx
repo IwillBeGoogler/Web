@@ -261,6 +261,9 @@ const P = {
   Challenges: lazy(() => import("./pages/ChallengePages"), "ChallengesRoute"),
   NewChallenge: lazy(() => import("./pages/ChallengePages"), "NewChallengeRoute"),
   Challenge: lazy(() => import("./pages/ChallengePages"), "ChallengeRoute"),
+  ChallengeReport: lazy(() => import("./pages/ChallengePages"), "ReportRoute"),
+  ChallengeCatalog: lazy(() => import("./pages/ChallengePages"), "CatalogRoute"),
+  ChallengeInvite: lazy(() => import("./pages/ChallengePages"), "InviteRoute"),
   Certificate: lazy(() => import("./pages/ChallengePages"), "CertificateRoute"),
   Series: lazy(() => import("./pages/MePages"), "SeriesRoute"),
   Publication: lazy(() => import("./pages/MePages"), "PublicationRoute"),
@@ -352,6 +355,14 @@ const challenge = createRoute({
   path: "/challenges/$id",
   component: page(P.Challenge, () => ({ id: Number(useParams({ from: "/shell/challenges/$id" }).id) })),
 });
+const challengeReport = createRoute({
+  getParentRoute: () => shell,
+  path: "/challenges/$id/report",
+  component: page(P.ChallengeReport, () => ({ id: Number(useParams({ from: "/shell/challenges/$id/report" }).id) })),
+});
+const challengeCatalog = createRoute({ getParentRoute: () => shell, path: "/challenges/catalog", component: P.ChallengeCatalog });
+// the invite token is the URL fragment, which browsers never send to a server
+const challengeInvite = createRoute({ getParentRoute: () => shell, path: "/invite", component: P.ChallengeInvite });
 const certificate = createRoute({
   getParentRoute: () => shell,
   path: "/certificates/$id",
@@ -507,6 +518,9 @@ const routeTree = root.addChildren([
     challenges,
     newChallenge,
     challenge,
+    challengeReport,
+    challengeCatalog,
+    challengeInvite,
     certificate,
     pub,
     privacy,

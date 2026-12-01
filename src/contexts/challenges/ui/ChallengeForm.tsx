@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Field, inputCls, ServerError } from "@/shared/ui/form";
 import { useChallengeMutations } from "../application/hooks";
-import { type Challenge, challengeInputSchema, LENGTHS, localTimezone, MAX_DAYS, MIN_DAYS } from "../domain/challenges";
+import { type Challenge, challengeInputSchema, dateIn, LENGTHS, localTimezone, MAX_DAYS, MAX_START_AHEAD, MIN_DAYS } from "../domain/challenges";
 
 function Pills<T extends string>({ label, value, onChange, items }: { label: string; value: T; onChange: (v: T) => void; items: [T, string][] }) {
   return (
@@ -23,10 +23,12 @@ function Pills<T extends string>({ label, value, onChange, items }: { label: str
   );
 }
 
-/** Creates a challenge, or edits one: length and time zone are fixed once it starts. */
+/** Creates a challenge, or edits one: length and time zone are fixed, the start date once a day is done. */
 export function ChallengeForm({ initial, onDone }: { initial?: Challenge; onDone: (c: Challenge) => void }) {
   const t = useT();
   const m = useChallengeMutations();
+  const zone = initial?.timezone ?? localTimezone();
+  const today = dateIn(zone);
   const f = useForm({
     resolver: zodResolver(challengeInputSchema),
     defaultValues: {
@@ -34,6 +36,7 @@ export function ChallengeForm({ initial, onDone }: { initial?: Challenge; onDone
       description: initial?.description ?? "",
       days: initial?.days ?? 100,
       visibility: initial?.visibility ?? ("public" as const),
+      start_date: initial?.start_date ?? today,
     },
   });
   const days = useWatch({ control: f.control, name: "days" });
@@ -45,11 +48,11 @@ export function ChallengeForm({ initial, onDone }: { initial?: Challenge; onDone
     <form
       noValidate
       className="space-y-4"
-      onSubmit={f.handleSubmit(({ days, ...v }) =>
-        initial
-          ? m.update.mutate({ id: initial.id, body: v }, { onSuccess: onDone })
-          : m.create.mutate({ ...v, days, timezone: localTimezone() }, { onSuccess: onDone }),
-      )}
+      onSubmit={f.handleSubmit(({ days, start_date, ...v }) => {
+        if (!initial) return m.create.mutate({ ...v, days, start_date, timezone: zone }, { onSuccess: onDone });
+        const moved = start_date !== initial.start_date;
+        m.update.mutate({ id: initial.id, body: moved ? { ...v, start_date } : v }, { onSuccess: onDone });
+      })}
     >
       <ServerError error={mut.error} />
       <Field label={t("challenge.title")} error={err(f.formState.errors.title?.message)}>
@@ -74,7 +77,14 @@ export function ChallengeForm({ initial, onDone }: { initial?: Challenge; onDone
               {(a) => <input {...a} type="number" min={MIN_DAYS} max={MAX_DAYS} className={inputCls} {...f.register("days", { valueAsNumber: true })} />}
             </Field>
           ) : null}
-          <p className="font-mono text-[11px] text-muted">{t("challenge.startsToday", { zone: localTimezone() })}</p>
+        </>
+      )}
+      {initial?.days_done ? null : (
+        <>
+          <Field label={t("challenge.startDate")} error={err(f.formState.errors.start_date?.message)}>
+            {(a) => <input {...a} type="date" min={today} max={dateIn(zone, Date.now(), MAX_START_AHEAD)} className={inputCls} {...f.register("start_date")} />}
+          </Field>
+          <p className="font-mono text-[11px] text-muted">{t(initial ? "challenge.startDateEdit" : "challenge.startDateHint", { zone })}</p>
         </>
       )}
       <Pills

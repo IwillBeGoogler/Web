@@ -24,6 +24,7 @@
   --color-inverse: var(--inverse); /* black pill bg */
   --color-on-inverse: var(--on-inverse);
   --color-danger: var(--danger);
+  --color-late: var(--late);
   --color-overlay: var(--overlay);
   --color-card: var(--card);
   --color-popover: var(--popover);
@@ -82,6 +83,7 @@
   --inverse: #0f2414;
   --on-inverse: #d9dcff;
   --danger: #b91c1c;
+  --late: #d97706;
   --overlay: rgb(15 36 20 / 0.55);
   --card: #eefaf0;
   --popover: #f4fbf5;
@@ -102,6 +104,7 @@
   --inverse: #9aa6ff;
   --on-inverse: #04050d;
   --danger: #f87171;
+  --late: #fbbf24;
   --overlay: rgb(0 0 0 / 0.72);
   --card: #0a0c1c;
   --popover: #0e1226;

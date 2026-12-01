@@ -51,6 +51,8 @@ function describeChallenge(n: Notification, lang: Lang) {
   const say = (key: string) => translate(lang, key as MessageKey, { actor: n.actor, n: n.text });
   if (n.type === "challenge_day" && n.actor) return say("notif.challenge.day");
   if (n.type === "challenge_milestone") return say(n.actor ? "notif.challenge.milestone" : "notif.challenge.milestoneOwn");
+  if (n.type === "challenge_partner") return say("notif.challenge.partner");
+  if (n.type === "challenge_comment") return say("notif.challenge.comment");
   // praise and nudge: text is "<kind>.<variant>"
   if (/^(praise|evening|broken|silent)\.[0-3]$/.test(n.text)) return say(`notif.challenge.${n.text}`);
   return say("notif.challenge.other");

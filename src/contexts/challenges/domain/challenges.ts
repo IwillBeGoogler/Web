@@ -32,6 +32,10 @@ export const challengeSchema = z.object({
   timezone: z.string(),
   start_date: z.string(),
   days_done: z.number().default(0),
+  /** Rest and paused dates. */
+  skips: list(z.object({ date: z.string(), kind: z.enum(["rest", "pause"]) })),
+  in_catalog: z.boolean().default(false),
+  copy_count: z.number().default(0),
   /** Linked posts, drafts too; only on the owner's running list. */
   post_ids: list(z.number()),
 });
@@ -54,7 +58,23 @@ export const statsSchema = z.object({
   today: z.number(),
   ended: z.boolean(),
   end_date: z.string(),
+  paused: z.boolean().default(false),
+  /** Missed dates a streak freeze covered. */
+  frozen: list(z.string()),
+  freezes_available: z.number().default(0),
 });
+
+/** A leaderboard row, also a partner's progress. */
+export const standingSchema = z.object({
+  challenge_id: z.number(),
+  user_id: z.number(),
+  author: z.string(),
+  start_date: z.string(),
+  days: z.number(),
+  days_done: z.number(),
+  current_streak: z.number(),
+});
+export type Standing = z.infer<typeof standingSchema>;
 
 export const detailSchema = challengeSchema.extend({
   stats: statsSchema,
@@ -73,6 +93,9 @@ export const detailSchema = challengeSchema.extend({
   remind_at: z.string().optional(),
   /** The issued certificate, revoked or not. */
   certificate_id: z.string().optional(),
+  /** Owner only. */
+  rest_left_this_month: z.number().optional(),
+  partners: list(standingSchema),
 });
 export type ChallengeDetail = z.infer<typeof detailSchema>;
 
@@ -101,6 +124,43 @@ export function canClaim({ days, stats: s }: ChallengeDetail) {
   return days >= CERTIFICATE_MIN_DAYS && s.days_done * 10 >= days * 9 && (s.ended || (s.today === days && s.days_done >= days));
 }
 
+/** The owner's record of one day; the note reaches only the owner. */
+export const dayLogSchema = z.object({ day: z.number(), note: z.string().default(""), minutes: z.number().default(0), proof_url: z.string().default("") });
+export type DayLog = z.infer<typeof dayLogSchema>;
+export const MAX_NOTE = 4000;
+export const MAX_MINUTES = 1440;
+
+export const inviteLinkSchema = z.object({ token: z.string(), partner: z.boolean(), expires_at: z.string() });
+export type InviteLink = z.infer<typeof inviteLinkSchema>;
+export const invitePreviewSchema = z.object({
+  challenge_id: z.number(),
+  author: z.string(),
+  title: z.string(),
+  description: z.string().default(""),
+  days: z.number(),
+  start_date: z.string(),
+  partner: z.boolean(),
+});
+
+export const dayCommentSchema = z.object({
+  id: z.number(),
+  day: z.number(),
+  user_id: z.number(),
+  author: z.string(),
+  body: z.string(),
+  created_at: z.string(),
+});
+export type DayComment = z.infer<typeof dayCommentSchema>;
+export const MAX_COMMENT = 2000;
+
+export const reviewSchema = z.object({ week: z.number(), answers: z.array(z.string()) });
+export type Review = z.infer<typeof reviewSchema>;
+export const MAX_ANSWER = 1000;
+
+export const badgeSchema = z.object({ threshold: z.number(), challenge_id: z.number(), title: z.string() });
+
+export const MAX_PAUSE_DAYS = 14;
+
 export const placeSchema = z.object({ challenge: challengeSchema, day: z.number(), of: z.number() });
 export type PostPlace = z.infer<typeof placeSchema>;
 
@@ -116,30 +176,102 @@ export const challengeInputSchema = z.object({
     .min(MIN_DAYS, msg("challenge.err.days"))
     .max(MAX_DAYS, msg("challenge.err.days")),
   visibility: visibilitySchema,
+  start_date: z.iso.date(msg("challenge.err.startDate")),
 });
 export type ChallengeInput = z.infer<typeof challengeInputSchema>;
 export type ReminderSettings = { reminders?: boolean; remind_at?: string };
 export type NewChallenge = ChallengeInput & { timezone: string };
+/** A start date is sent only when it is chosen or moved. */
+export type ChallengePatch = Omit<ChallengeInput, "days" | "start_date"> & { start_date?: string };
 
 export const localTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
-export type Cell = { n: number; date: string; state: "done" | "missed" | "today" | "future"; entry: Day | undefined };
+export const MAX_START_AHEAD = 365;
 
-/** One cell per day of the challenge, in order. */
-export function cells(c: ChallengeDetail): Cell[] {
-  const done = new Map(c.entries.map((e) => [e.n, e]));
+/** The calendar date "YYYY-MM-DD" in the zone, `ahead` days from now. */
+export function dateIn(zone: string, now = Date.now(), ahead = 0) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now + ahead * 86_400_000);
+}
+
+/** The instant the date begins in the zone, in epoch milliseconds. */
+export function startsAt(date: string, zone: string) {
+  const wall = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+  const offset = (at: number) => {
+    const p = Object.fromEntries(wall.formatToParts(at).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year ?? 0, (p.month ?? 1) - 1, p.day ?? 1, p.hour ?? 0, p.minute ?? 0, p.second ?? 0) - at;
+  };
+  const utc = Date.parse(`${date}T00:00:00Z`);
+  // the second pass settles a clock change between the guess and the result
+  return utc - offset(utc - offset(utc));
+}
+
+/** Whole days, hours, minutes and seconds left; zeros once passed. */
+export function timeLeft(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return { days: Math.floor(s / 86_400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
+}
+
+export type DayState = "done" | "late" | "partial" | "missed" | "today" | "future" | "rest" | "paused" | "frozen";
+/** `late` marks a rest or frozen day whose items were all ticked afterwards. */
+export type Cell = { n: number; date: string; state: DayState; entry: Day | undefined; late?: boolean };
+
+/** What `cells` needs of the plan: each day's items and the owner's ticks. */
+type Ticks = { days: { day: number; items: { key: string }[] }[]; owner_checks: Record<string, string[]> };
+
+/**
+ * One cell per date of the challenge, in order. A past day that did not count
+ * is "late" when all its items were ticked afterwards, "partial" when some
+ * were; neither counts for the streak or the certificate. A paused date has no
+ * day number (`n` is 0) and moves the end later.
+ */
+export function cells(c: ChallengeDetail, plan?: Ticks): Cell[] {
+  const done = new Map(c.entries.map((e) => [e.date, e]));
   const start = Date.parse(`${c.start_date}T00:00:00Z`);
   const checked = new Set(c.checked);
-  return Array.from({ length: c.days }, (_, i) => {
-    const n = i + 1;
-    const entry = done.get(n);
+  const frozen = new Set(c.stats.frozen);
+  const skips = new Map(c.skips.map((s) => [s.date, s.kind]));
+  const days = new Map(plan?.days.map((d) => [d.day, d.items]));
+  const unfinished = (n: number): DayState => {
+    const items = days.get(n) ?? [];
+    const keys = new Set(plan?.owner_checks[n]);
+    const ticked = items.filter((i) => keys.has(i.key)).length;
+    if (!ticked) return "missed";
+    return ticked === items.length ? "late" : "partial";
+  };
+  const out: Cell[] = [];
+  for (let i = 0, n = 0; n < c.days; i++) {
     const date = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
-    const past = c.stats.ended || (c.stats.today > 0 && n < c.stats.today);
-    return {
-      n,
-      date,
-      state: entry || checked.has(date) ? "done" : n === c.stats.today ? "today" : past ? "missed" : "future",
-      entry,
-    };
-  });
+    if (skips.get(date) === "pause") {
+      out.push({ n: 0, date, state: "paused", entry: undefined });
+      continue;
+    }
+    n++;
+    const entry = done.get(date);
+    // during a pause "today" stays on the day before it, which is over
+    const past = c.stats.ended || (c.stats.today > 0 && (n < c.stats.today || (c.stats.paused && n === c.stats.today)));
+    let state: DayState;
+    if (entry || checked.has(date)) state = "done";
+    else if (skips.get(date) === "rest") state = "rest";
+    else if (frozen.has(date)) state = "frozen";
+    else if (n === c.stats.today && !past) state = "today";
+    else state = past ? unfinished(n) : "future";
+    const late = past && (state === "rest" || state === "frozen") && unfinished(n) === "late";
+    out.push({ n, date, state, entry, ...(late && { late }) });
+  }
+  return out;
+}
+
+/** True after three or more past days in a row went undone. */
+export function needsComeback(all: Cell[]) {
+  const past = all.filter((c) => c.state === "done" || c.state === "late" || c.state === "partial" || c.state === "missed");
+  return past.length >= 3 && past.slice(-3).every((c) => c.state !== "done");
 }
