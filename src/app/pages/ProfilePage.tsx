@@ -193,7 +193,7 @@ export function ProfilePage({ username }: { username: string }) {
   );
   return (
     <div>
-      <header className="mx-auto max-w-shell px-4 pt-10 md:px-6">
+      <section aria-label="Profile" className="mx-auto max-w-shell px-4 pt-10 md:px-6">
         <div className="tile overflow-hidden">
           <p className="tile-head">
             <span className="min-w-0 truncate">Profile / @{p.username}</span>
@@ -223,7 +223,7 @@ export function ProfilePage({ username }: { username: string }) {
               <dd>
                 <button
                   type="button"
-                  className={`${statNum} after:absolute after:inset-0`}
+                  className={`${statNum} min-w-6 py-1 text-left after:absolute after:inset-0`}
                   aria-label={`${compact(p.followers)} readers, show list`}
                   onClick={() => setPeople("followers")}
                 >
@@ -236,7 +236,7 @@ export function ProfilePage({ username }: { username: string }) {
               <dd>
                 <button
                   type="button"
-                  className={`${statNum} after:absolute after:inset-0`}
+                  className={`${statNum} min-w-6 py-1 text-left after:absolute after:inset-0`}
                   aria-label={`${compact(p.following)} tracking, show list`}
                   onClick={() => setPeople("following")}
                 >
@@ -246,7 +246,7 @@ export function ProfilePage({ username }: { username: string }) {
             </div>
           </dl>
         </div>
-      </header>
+      </section>
       <main id="main" className="mx-auto min-w-0 max-w-feed px-4 pb-24 md:px-0">
         <ProfileBadges username={p.username} />
         <div className="sticky top-14 z-30 -mx-4 mt-8 mb-3 border-b border-line bg-surface px-4 py-3 md:mx-0 md:px-0">

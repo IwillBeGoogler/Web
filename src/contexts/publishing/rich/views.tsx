@@ -162,7 +162,7 @@ function MathBlockView({ node, updateAttributes, deleteNode, selected }: NodeVie
         aria-label={t("rich.math.source")}
         spellCheck={false}
         rows={Math.min(8, Math.max(2, tex.split("\n").length))}
-        className="block w-full resize-y border-0 bg-transparent p-3 font-mono text-sm outline-none"
+        className="block w-full resize-y border-0 bg-transparent p-3 font-mono text-sm focus-visible:-outline-offset-2"
         value={tex}
         onChange={(e) => {
           setTex(e.target.value);

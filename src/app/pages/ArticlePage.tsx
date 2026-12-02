@@ -203,6 +203,7 @@ export function ArticlePage({ slug }: { slug: string }) {
           <ArticleSkeleton />
         ) : q.isError && !(isApiError(q.error) && q.error.status >= 400 && q.error.status < 500) ? (
           <EmptyState
+            heading="h1"
             icon={CloudOffIcon}
             code="err · offline"
             title="Couldn't load this story."
@@ -215,6 +216,7 @@ export function ArticlePage({ slug }: { slug: string }) {
           />
         ) : q.isError || !post || !view ? (
           <EmptyState
+            heading="h1"
             icon={FileQuestionIcon}
             code={isApiError(q.error) && q.error.isForbidden ? "403 · no access" : "404 · not found"}
             title={isApiError(q.error) && q.error.isForbidden ? "You don't have access to this story." : "This story doesn't exist or was removed."}

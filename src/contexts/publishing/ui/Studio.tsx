@@ -283,7 +283,7 @@ export function StatsPage({ post }: { post?: number | undefined }) {
                     <td className="py-3 pr-4">
                       <button
                         type="button"
-                        className="text-left font-medium hover:underline"
+                        className="py-1 text-left font-medium hover:underline"
                         aria-expanded={open === r.post_id}
                         onClick={() => setOpen(open === r.post_id ? undefined : r.post_id)}
                       >

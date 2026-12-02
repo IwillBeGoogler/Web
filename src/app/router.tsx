@@ -138,17 +138,19 @@ function Shell() {
 function NotFound() {
   const t = useT();
   return (
-    <EmptyState
-      icon={FileQuestionIcon}
-      heading="h1"
-      title={t("page.notFound")}
-      body={t("page.notFoundBody")}
-      action={
-        <Button asChild>
-          <a href="/">{t("page.backHome")}</a>
-        </Button>
-      }
-    />
+    <main id="main">
+      <EmptyState
+        icon={FileQuestionIcon}
+        heading="h1"
+        title={t("page.notFound")}
+        body={t("page.notFoundBody")}
+        action={
+          <Button asChild>
+            <a href="/">{t("page.backHome")}</a>
+          </Button>
+        }
+      />
+    </main>
   );
 }
 

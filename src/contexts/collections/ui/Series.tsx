@@ -120,7 +120,7 @@ export function SeriesNav({ postId, author }: { postId: number; author: string }
 export function SeriesPage({ slug }: { slug: string }) {
   const q = useQuery(seriesQuery(slug));
   if (q.isPending) return <Bone className="h-24 w-full" />;
-  if (q.isError) return <EmptyState icon={LayersIcon} title="This series doesn't exist." />;
+  if (q.isError) return <EmptyState heading="h1" icon={LayersIcon} title="This series doesn't exist." />;
   const s = q.data;
   return (
     <>

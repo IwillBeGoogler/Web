@@ -651,7 +651,7 @@ export default function RichEditor({ value, epoch, onChange, onDiagram, onLossy,
               aria-describedby={link.error ? "rich-link-err" : undefined}
               placeholder="https://"
               value={link.href}
-              className="min-w-0 flex-1 bg-transparent px-2 py-1 outline-none"
+              className="min-w-0 flex-1 bg-transparent px-2 py-1 focus-visible:-outline-offset-2"
               onChange={(e) => setLink({ href: e.target.value, error: false })}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {

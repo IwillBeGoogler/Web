@@ -51,6 +51,9 @@ export function ArticleBody({
   useLayoutEffect(() => {
     const root = el.current;
     if (!root) return;
+    // a code block that scrolls sideways must be reachable by keyboard (WCAG 2.1.1)
+    for (const pre of root.querySelectorAll<HTMLElement>("pre, table"))
+      if (pre.scrollWidth > pre.clientWidth && !pre.hasAttribute("tabindex")) pre.tabIndex = 0;
     const marked = !!terms?.length;
     if (marked) markTerms(root, terms, tipId);
     if (bionic) bionicDom(root);

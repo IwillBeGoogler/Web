@@ -159,7 +159,7 @@ export function PublicationPage({ slug }: { slug: string }) {
   const { remove } = usePublicationMutations();
   const nav = useNavigate();
   if (q.isPending) return <Bone className="h-24 w-full" />;
-  if (q.isError) return <EmptyState icon={BuildingIcon} title="This publication doesn't exist." />;
+  if (q.isError) return <EmptyState heading="h1" icon={BuildingIcon} title="This publication doesn't exist." />;
   const p = q.data;
   return (
     <>

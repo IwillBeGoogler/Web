@@ -311,7 +311,7 @@ export function ProjectTree({ projectId }: { projectId: string }) {
                 >
                   <button
                     type="button"
-                    className="flex h-full min-w-0 flex-1 items-center gap-2 px-2 text-left outline-none hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                    className="flex h-full min-w-0 flex-1 items-center gap-2 px-2 text-left hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                     aria-expanded={!collapsed.has(r.folder.id)}
                     aria-label={t("dg.folder.toggle", { name: r.folder.name })}
                     onClick={() => toggle(r.folder.id)}

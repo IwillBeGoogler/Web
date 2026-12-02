@@ -854,6 +854,8 @@ html.focus-mode [data-chrome] {
   }
   .seg {
     display: inline-flex;
+    max-width: 100%;
+    overflow-x: auto;
     align-items: stretch;
     gap: 2px;
     padding: 2px;

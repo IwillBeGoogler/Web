@@ -155,9 +155,9 @@ describe("PublicViewer", () => {
       }),
     );
     const { user } = await renderRouted(<PublicViewer slug="checkout-1a2b3c4d" />, { path: "/d/v/checkout-1a2b3c4d" });
-    const clap = await screen.findByRole("button", { name: "Spark. 10 sparks total, you gave 2" });
+    const clap = await screen.findByRole("button", { name: "Spark 10, you gave 2" });
     await user.click(clap);
-    expect(await screen.findByRole("button", { name: "Spark. 11 sparks total, you gave 3" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Spark 11, you gave 3" })).toBeInTheDocument();
     await waitFor(() => expect(claps).toEqual([{ count: 1 }]), { timeout: 2000 });
     await user.click(screen.getByRole("button", { name: "Save for later" }));
     await user.click(await screen.findByRole("button", { name: "Remove from saved" }));
@@ -168,7 +168,7 @@ describe("PublicViewer", () => {
   it("asks anonymous readers to sign in instead of clapping", async () => {
     server.use(http.get(api("/diagrams/public/checkout-1a2b3c4d"), () => HttpResponse.json({ data: diagram({ claps: 4 }) })));
     const { user } = await renderRouted(<PublicViewer slug="checkout-1a2b3c4d" />, { path: "/d/v/checkout-1a2b3c4d" });
-    await user.click(await screen.findByRole("button", { name: "Spark. 4 sparks total" }));
+    await user.click(await screen.findByRole("button", { name: "Spark 4" }));
     expect(authDialog.get()).toBe("signin");
     authDialog.close();
   });

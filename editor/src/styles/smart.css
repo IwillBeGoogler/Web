@@ -120,8 +120,8 @@
 .metrics-bar .m-x:hover { background: var(--hover); color: var(--text); }
 
 /* one-click simulation */
-.app .sim-btn, .sim-btn { position: absolute; bottom: 16px; left: calc(var(--inset-l, 72px) + 12px); z-index: 31; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--accent, #3b6cff); color: #fff; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-.app .sim-btn:hover { background: var(--accent, #3b6cff); filter: brightness(1.1); color: #fff; }
+.app .sim-btn, .sim-btn { position: absolute; bottom: 16px; left: calc(var(--inset-l, 72px) + 12px); z-index: 31; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--accent, #3b6cff); color: var(--on-accent, #fff); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.app .sim-btn:hover { background: var(--accent, #3b6cff); filter: brightness(1.1); color: var(--on-accent, #fff); }
 .app .sim-btn.running, .app .sim-btn.running:hover, .sim-btn.running { background: #e5484d; color: #fff; }
 .cap-assumed { font-style: normal; opacity: .7; margin-right: 3px; }
 .metrics-bar .m-traffic { width: 90px; accent-color: var(--accent, #3b6cff); }

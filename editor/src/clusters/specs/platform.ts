@@ -81,6 +81,15 @@ export const minioProfile = defineSpecProfile<A>(withExporter<A>({
   summarize: (p) => `${p.nodes} nodes x ${p.drives} drives · EC:${p.parity}`,
 }, { target: 'node', port: 9000, label: 'minio-prom' }));
 
+export const s3Profile = defineSpecProfile<A>({
+  id: 's3', tech: 'Amazon S3', label: 'Amazon S3 (buckets + replicas)', iconId: 's3', accent: '#3f8624', category: STO, aliases: ['s3 cluster', 'amazon s3', 'aws s3', 's3 buckets', 's3 replication'], topologies: ['shard-matrix'], roles: ['primary', 'replica'],
+  fields: [num('buckets', 'Buckets', 1, 6, 3), num('replicas', 'Replicas per bucket', 0, 3, 2), bool('versioning', 'Versioning (required for replication)', true)], topology: 'shard-matrix',
+  groups: [grp('b', (p) => `Buckets (${p.replicas} replicas each)`, [comp('bucket', 'bucket', (p) => p.buckets, { role: 'primary', noun: 'buckets' }), comp('r1', 'replica', (p) => (p.replicas >= 1 ? p.buckets : 0), { role: 'replica', noun: 'replicas' }), comp('r2', 'replica-b', (p) => (p.replicas >= 2 ? p.buckets : 0), { role: 'replica', noun: 'replicas' }), comp('r3', 'replica-c', (p) => (p.replicas >= 3 ? p.buckets : 0), { role: 'replica', noun: 'replicas' })], { maxCols: 6 })],
+  links: [{ from: 'bucket', to: 'r1', mode: 'pair', kind: 'replication', replMode: 'async', label: 'replication' }, { from: 'bucket', to: 'r2', mode: 'pair', kind: 'replication', replMode: 'async' }, { from: 'bucket', to: 'r3', mode: 'pair', kind: 'replication', replMode: 'async' }],
+  rules: [when((p) => p.replicas > 0 && !p.versioning, 'Replication needs bucket versioning on.'), when((p) => p.replicas === 0, 'No replicas: a regional outage makes the data unavailable.')],
+  summarize: (p) => `${p.buckets} buckets · ${p.replicas} replicas${p.versioning ? ' · versioned' : ''}`,
+});
+
 export const longhornProfile = defineSpecProfile<A>({
   id: 'longhorn', tech: 'Longhorn', label: 'Longhorn (replicated block storage)', iconId: 'longhorn', accent: '#5f224a', category: STO, aliases: ['longhorn volumes'], topologies: ['shard-matrix'], roles: ['primary', 'replica', 'controller'],
   fields: [num('nodes', 'Storage nodes', 1, 12, 3), num('replicas', 'Replica count per volume', 1, 5, 3), num('volumes', 'Volumes shown', 1, 6, 2), azs()], topology: 'shard-matrix',
@@ -168,4 +177,4 @@ export const keycloakProfile = defineSpecProfile<A>(withExporter<A>({
   summarize: (p) => `${p.nodes} nodes · ${p.db} · ${p.discovery === 'jdbc' ? 'JDBC_PING' : 'DNS_PING'}`,
 }, { target: 'kc', port: 9000, label: 'metrics' }));
 
-export const PLATFORM_PROFILES = [nomadProfile, vaultProfile, kubernetesProfile, k3sProfile, swarmProfile, cephProfile, minioProfile, longhornProfile, haproxyKeepalivedProfile, istioProfile, prometheusHaProfile, alertmanagerProfile, grafanaHaProfile, jenkinsProfile, gitlabRunnerProfile, keycloakProfile];
+export const PLATFORM_PROFILES = [nomadProfile, vaultProfile, kubernetesProfile, k3sProfile, swarmProfile, cephProfile, minioProfile, s3Profile, longhornProfile, haproxyKeepalivedProfile, istioProfile, prometheusHaProfile, alertmanagerProfile, grafanaHaProfile, jenkinsProfile, gitlabRunnerProfile, keycloakProfile];

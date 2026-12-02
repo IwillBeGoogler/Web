@@ -45,7 +45,7 @@ export function Preferences() {
 
 export function Footer() {
   const t = useT();
-  const link = "w-fit hover:text-fg";
+  const link = "w-fit py-1 hover:text-fg"; // 24px+ target height (WCAG 2.5.8)
   const year = new Date().getFullYear();
   return (
     <footer data-chrome className="liquid-glass mx-3 mt-24 mb-3 overflow-hidden rounded-[28px] md:mx-6">
@@ -96,7 +96,7 @@ export function Footer() {
         </div>
       </div>
       <div className="flex h-9 items-center justify-between border-t border-white/10 px-4 font-mono text-[11px] tracking-[0.12em] text-muted uppercase md:px-6">
-        <a href="/api/feed.xml" className="hover:text-fg">
+        <a href="/api/feed.xml" className="py-1 hover:text-fg">
           {t("footer.rss")} · /api/feed.xml
         </a>
         <span>© {year}</span>

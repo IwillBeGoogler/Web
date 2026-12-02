@@ -6,7 +6,6 @@ import { ProblemsPanel } from './smart/ProblemsPanel';
 import { ReviewPanel } from './smart/ReviewPanel';
 import { CapacityPanel } from './smart/CapacityPanel';
 import { MetricsBar } from './smart/MetricsBar';
-import { SimulateButton } from './smart/SimulateButton';
 import { DriftPanel } from './smart/DriftPanel';
 import { useSmart } from '../store/smartStore';
 import { DialogHost } from './ui/DialogHost';
@@ -141,7 +140,7 @@ export function Editor({ fileId, projectId, onBack, sync }: { fileId: string; pr
           {readOnly && <div className="readonly-banner" role="status">{t('View only: you can look around but not edit this project.')}</div>}
           <div className="canvas-wrap">
             <Canvas />
-            <EmptyCanvas />
+            {!readOnly && <EmptyCanvas />}
           </div>
           <Toolbar onBack={() => { const go = () => { flushProject(); onBack?.(); }; const r = requestLeave(); if (r === true) go(); else void r.then((ok) => ok && go()); }} />
           {!sidebarOpen && <PaletteRail />}
@@ -161,7 +160,6 @@ export function Editor({ fileId, projectId, onBack, sync }: { fileId: string; pr
           <ReviewPanel />
           <CapacityPanel />
           <MetricsBar />
-          <SimulateButton fileId={fileId} />
           <DriftPanel />
           <PluginPanel />
           <CommentsPanel />

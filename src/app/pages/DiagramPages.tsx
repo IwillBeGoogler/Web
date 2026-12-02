@@ -11,22 +11,18 @@ export function DiagramsPage() {
   const t = useT();
   useHead({ title: t("dg.tab"), noindex: true });
   return (
-    <main id="main">
-      <HomeGrid aside={false}>
-        <Dashboard />
-      </HomeGrid>
-    </main>
+    <HomeGrid aside={false}>
+      <Dashboard />
+    </HomeGrid>
   );
 }
 
 /** The title is the project's name, set by `ProjectTree` once the tree is loaded. */
 export function DiagramProjectPage({ projectId }: { projectId: string }) {
   return (
-    <main id="main">
-      <HomeGrid aside={false}>
-        <ProjectTree projectId={projectId} />
-      </HomeGrid>
-    </main>
+    <HomeGrid aside={false}>
+      <ProjectTree projectId={projectId} />
+    </HomeGrid>
   );
 }
 
@@ -56,10 +52,8 @@ export function TemplatesPage() {
   const t = useT();
   useHead({ title: t("dg.templates"), description: t("dg.templates.lead"), canonical: "/templates" });
   return (
-    <main id="main">
-      <HomeGrid aside={false}>
-        <Templates />
-      </HomeGrid>
-    </main>
+    <HomeGrid aside={false}>
+      <Templates />
+    </HomeGrid>
   );
 }

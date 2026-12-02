@@ -167,7 +167,7 @@ export function ListPage({ slug }: { slug: string }) {
   const [editing, setEditing] = useState(false);
   const nav = useNavigate();
   if (q.isPending) return <Bone className="h-24 w-full" />;
-  if (q.isError) return <EmptyState icon={LockIcon} title="This list doesn't exist or is private." />;
+  if (q.isError) return <EmptyState heading="h1" icon={LockIcon} title="This list doesn't exist or is private." />;
   const l = q.data;
   const own = me?.id === l.user_id;
   const rows = posts.data?.pages.flatMap((p) => p.items) ?? [];

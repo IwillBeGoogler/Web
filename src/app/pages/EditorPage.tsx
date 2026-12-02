@@ -995,6 +995,7 @@ export function EditorPage({ id: routeId }: { id?: number }) {
           <span className="block">03 Body</span>
         </p>
         <main id="main" className="article-column reading-glass mx-auto w-full min-w-0 px-4 pt-10 pb-24 md:px-6">
+          <h1 className="sr-only">Story editor</h1>
           {banner ? (
             <section
               aria-label={t("editor.restore.title")}

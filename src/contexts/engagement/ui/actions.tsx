@@ -100,7 +100,8 @@ export type ClapLabels = { name: string; own: string; aria: (claps: number, mine
 const clapLabels: ClapLabels = {
   name: "Spark",
   own: "You can't spark your own story",
-  aria: (claps, mine) => `Spark. ${claps} sparks total${mine ? `, you gave ${mine}` : ""}`,
+  // starts with the visible text ("Spark 12") so voice control and screen readers agree (WCAG 2.5.3)
+  aria: (claps, mine) => `Spark ${compact(claps)}${mine ? `, you gave ${mine}` : ""}`,
 };
 
 /** The clap key, apart from what it claps: posts and published diagrams share it. `onClap` returns true when a clap was counted. */
@@ -139,9 +140,7 @@ export function ClapKey({
         aria-hidden
       />
       {burst > 0 && !reduce ? <Burst key={burst} id={burst} /> : null}
-      <span aria-hidden className="hidden uppercase tracking-[0.08em] sm:inline">
-        {labels.name}
-      </span>
+      <span className="hidden uppercase tracking-[0.08em] sm:inline">{labels.name}</span>{" "}
       <span aria-live="polite" className="tag-count relative inline-grid min-w-6 overflow-hidden text-center">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span

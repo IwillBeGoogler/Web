@@ -32,10 +32,17 @@ export type HomeTab = "for-you" | "following" | "latest";
 
 /** Feed column + optional recommendations sidebar. Home renders its own hub layout and passes `aside={false}`. */
 export function HomeGrid({ children, aside = true }: { children: React.ReactNode; aside?: boolean }) {
-  if (!aside) return <div className="mx-auto max-w-shell px-4 pb-24 md:px-6">{children}</div>;
+  if (!aside)
+    return (
+      <main id="main" className="mx-auto max-w-shell px-4 pb-24 md:px-6">
+        {children}
+      </main>
+    );
   return (
     <div className="mx-auto max-w-shell px-4 md:px-6 lg:grid lg:grid-cols-[minmax(0,var(--container-feed))_var(--container-sidebar)] lg:justify-center lg:gap-10 xl:gap-14">
-      <div className="mx-auto min-w-0 max-w-feed py-6 lg:mx-0">{children}</div>
+      <main id="main" className="mx-auto min-w-0 max-w-feed py-6 lg:mx-0">
+        {children}
+      </main>
       <Sidebar />
     </div>
   );
