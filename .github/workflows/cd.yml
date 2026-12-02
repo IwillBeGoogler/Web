@@ -52,6 +52,8 @@ jobs:
           load: true
           push: false
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          # a new value each run re-runs `apk upgrade`; the cache would keep stale packages
+          build-args: PKG_REFRESH=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
