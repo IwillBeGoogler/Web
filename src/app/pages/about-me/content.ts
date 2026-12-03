@@ -7,10 +7,10 @@ const GH = "https://github.com/bakhod1r";
 
 export const profile = {
   name: "Bakhodir Mansurov",
-  role: "Backend & DevOps Engineer",
+  role: "Full-Stack & DevOps Engineer",
   location: "Tashkent, Uzbekistan",
   summary:
-    "Backend and DevOps engineer with 5 years of Go experience building production systems in fintech, telecom, e-commerce, CRM and marketplace domains. I care about payments that never double-charge, services that deploy without downtime, and systems that tell you when they are unwell.",
+    "Full-stack and DevOps engineer with 5 years of Go experience building production systems in fintech, telecom, e-commerce, CRM and marketplace domains. I care about payments that never double-charge, services that deploy without downtime, and systems that tell you when they are unwell. On the front end I build with React and TypeScript.",
   focus: [
     { title: "Distributed systems", text: "Async pipelines, workers, distributed locks, idempotency, DLQs." },
     { title: "Fintech & payments", text: "Payment providers, reconciliation, no double charges." },
@@ -29,7 +29,7 @@ export const jobs: Job[] = [
   {
     company: "Wayll",
     domain: "Investment & fintech platform",
-    role: "Software Engineer",
+    role: "Full-Stack Software Engineer",
     period: "May 2026 – Present",
     points: [
       "Own the payment service end to end: providers, A2C/C2A flows, withdrawals, card processing and multi cash desks for dividends, deposits and top-ups.",
@@ -37,6 +37,7 @@ export const jobs: Job[] = [
       "Designed layered idempotency and concurrency control (distributed locks, idempotency keys, explicit payment states, time-window dedup) to prevent duplicate charges.",
       "Decoupled 100k+ investor notifications from payments with an async RabbitMQ pipeline; added MongoDB multi-document transactions to kill partial writes.",
       "Provisioned AWS with Terraform, set up a Teleport cluster for certificate-based audited SSH, and deployed Metabase on Aurora.",
+      "Migrated the full Jira and Jira Helpdesk archive (10k issues, verified count-for-count against the source) into a self-hosted tracker, by building an import CLI, idempotent project/role bootstrap and 1-to-1 Jira API route parity.",
     ],
   },
   {
@@ -85,8 +86,30 @@ export const jobs: Job[] = [
   },
 ];
 
+export type Featured = { name: string; tagline: string; stack: string[]; points: string[] };
+
+/** Closed-source product work worth showing next to the open source libraries. */
+export const featured: Featured = {
+  name: "WAY Tracker",
+  tagline: "Internal task management and helpdesk platform: Jira/Linear-style agile tracker, sprint and Gantt planner, Telegram-integrated support inbox.",
+  stack: ["Go", "React 19", "TypeScript", "TanStack Query", "PostgreSQL", "Redis", "Asynq", "MinIO", "WebSockets", "Docker Compose"],
+  points: [
+    "Built full stack on Go (Clean Architecture) and React 19 + TypeScript: Kanban boards, sprints and backlog, Gantt timelines, team analytics, support inbox.",
+    "Designed a zero-dependency design system from scratch: 14 light and dark themes, per-user wallpapers with frosted-glass surfaces, accessible portal dropdowns, modals and a right-side inspector drawer.",
+    "Optimistic, zero-flicker drag-and-drop for status changes and column reordering with TanStack Query v5; per-user UI settings synced to PostgreSQL over REST.",
+    "Multi-project RBAC, custom workflow statuses in EN / UZ / RU (535+ i18n keys at full parity), AI-assisted translation, real-time WebSocket updates, Telegram linking and notifications, S3/MinIO attachments.",
+    "Containerized Go, PostgreSQL, Redis, Asynq and MinIO with Docker Compose and Goose SQL migrations.",
+  ],
+};
+
 /** Best open source work, picked by usefulness and maturity. */
 export const projects: Project[] = [
+  {
+    name: "bridgex",
+    version: "v0.1.1",
+    blurb: "Self-hosted tunnels in Rust: HTTP and raw TCP, TLS by default, one static binary per side, Prometheus metrics, request inspector.",
+    tags: ["rust", "networking"],
+  },
   {
     name: "guard",
     version: "v0.6.1",
@@ -113,10 +136,28 @@ export const projects: Project[] = [
 ];
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: "Backend", items: ["Go", "Python", "gRPC", "REST", "Gin"] },
-  { group: "Distributed systems", items: ["RabbitMQ", "Background workers", "Distributed locking", "Idempotency", "DLQ"] },
-  { group: "Data", items: ["PostgreSQL", "MySQL", "MongoDB", "Aurora", "Redis", "MinIO", "Replication"] },
-  { group: "Infra & DevOps", items: ["Docker Swarm", "Terraform", "AWS", "Teleport", "GitHub Actions", "GitLab CI", "Nginx", "Prometheus", "Grafana"] },
+  { group: "Languages", items: ["Go (primary, 5 years)", "Rust", "TypeScript", "Python", "SQL"] },
+  {
+    group: "Backend & APIs",
+    items: ["Clean Architecture", "REST", "gRPC", "WebSockets", "Webhooks", "Rate limiting", "Chi", "Gin", "Telegram Bot API"],
+  },
+  {
+    group: "Distributed systems & payments",
+    items: ["Idempotency", "Distributed locking", "Reconciliation", "Optimistic concurrency", "RabbitMQ", "Asynq", "Redis Pub/Sub", "DLQ"],
+  },
+  {
+    group: "Data",
+    items: ["PostgreSQL (tuning, replication, JSONB, pgx)", "MongoDB transactions", "Redis", "MySQL", "Aurora", "MinIO / S3", "Goose migrations"],
+  },
+  {
+    group: "Security",
+    items: ["Argon2id", "JWT & sessions", "HMAC request signing", "RBAC / ABAC", "TLS (rustls)", "SSH certificates (Teleport)", "Secrets management"],
+  },
+  {
+    group: "Infra & observability",
+    items: ["Docker Swarm", "Docker Compose", "Terraform", "AWS", "GitHub Actions", "GitLab CI", "Nginx", "Prometheus", "Grafana", "Loki", "Alertmanager"],
+  },
+  { group: "Frontend", items: ["React 19", "TypeScript", "TanStack Query", "React Router", "Vite", "Design systems", "Accessibility", "i18n"] },
 ];
 
 export const education = "BSc in Electrical Engineering, Navoi State Mining and Technology University (2018 – 2022)";

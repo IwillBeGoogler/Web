@@ -1,5 +1,5 @@
 import { useHead } from "@/shared/head";
-import { certificates, education, jobs, profile, projects, skills } from "./about-me/content";
+import { certificates, education, featured, jobs, profile, projects, skills } from "./about-me/content";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -35,10 +35,32 @@ export function AboutMePage() {
         ))}
       </ul>
 
+      <section className="mt-14" aria-labelledby="featured-h">
+        <h2 id="featured-h" className="text-2xl font-bold">
+          Featured project
+        </h2>
+        <article className="mt-5 rounded-2xl border border-line bg-surface-2/85 p-5 shadow-lg backdrop-blur-xl">
+          <h3 className="font-display text-xl font-bold">{featured.name}</h3>
+          <p className="mt-2 leading-7">{featured.tagline}</p>
+          <ul className="mt-4 list-disc space-y-1.5 pl-5 leading-7">
+            {featured.points.map((pt) => (
+              <li key={pt.slice(0, 40)}>{pt}</li>
+            ))}
+          </ul>
+          <p className="mt-4 flex flex-wrap gap-2">
+            {featured.stack.map((t) => (
+              <span key={t} className="rounded bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted">
+                {t}
+              </span>
+            ))}
+          </p>
+        </article>
+      </section>
+
       <section className="mt-14">
         <h2 className="text-2xl font-bold">Open source</h2>
         <p className="mt-2 text-sm text-muted">
-          Go libraries and tools I build and maintain.{" "}
+          Go and Rust libraries and tools I build and maintain.{" "}
           <a href={profile.github} {...ext} className="underline">
             All repositories
           </a>
