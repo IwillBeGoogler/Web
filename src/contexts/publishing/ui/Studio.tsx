@@ -56,6 +56,18 @@ function StoryRow({ p, pinned }: { p: Post; pinned: boolean }) {
           {pinned ? " · Pinned" : ""}
         </p>
       </div>
+      {p.cover_url ? (
+        <img
+          src={p.cover_url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            e.currentTarget.hidden = true;
+          }}
+          className="hidden aspect-[3/2] w-28 shrink-0 rounded-[var(--radius-md)] border border-line-strong bg-surface-2 object-cover sm:block"
+        />
+      ) : null}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Button variant="ghost-icon" className="[&_svg]:size-5" aria-label={`Actions for ${p.title}`}>

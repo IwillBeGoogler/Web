@@ -102,6 +102,23 @@ describe("StoryList", () => {
     expect(screen.getByRole("link", { name: "Untitled story" })).toHaveAttribute("href", "/@admin/live");
   });
 
+  it("shows the cover as a thumbnail, only for stories that have one", async () => {
+    signIn();
+    server.use(
+      http.get(api("/me/posts"), () =>
+        page([
+          makePost({ id: 1, title: "With cover", status: "draft", cover_url: "https://img.example/a.jpg" }),
+          makePost({ id: 2, title: "Bare", status: "draft", cover_url: "" }),
+        ]),
+      ),
+    );
+    const { container } = await renderRouted(<StoryList status="draft" />);
+    await screen.findByRole("link", { name: "Bare" });
+    const imgs = container.querySelectorAll("li img");
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toHaveAttribute("src", "https://img.example/a.jpg");
+  });
+
   it("loads more", async () => {
     signIn();
     server.use(
