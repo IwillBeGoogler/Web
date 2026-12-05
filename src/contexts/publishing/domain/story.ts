@@ -19,6 +19,10 @@ export const toLocalInput = (iso: string | null | undefined) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+export const STORY_LANGS = ["uz", "ru", "en"] as const;
+export type StoryLang = (typeof STORY_LANGS)[number];
+const storyLang = (l: string | null | undefined): StoryLang => STORY_LANGS.find((x) => x === l) ?? "uz";
+
 export const normTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim().toLowerCase()).filter(Boolean))];
 
 export const storyFormSchema = z
@@ -34,6 +38,8 @@ export const storyFormSchema = z
       .refine((s) => bytes(s) <= 300, "Subtitle is too long"),
     body: z.string().refine((s) => bytes(s) <= 100_000, "Story is too long"),
     status: z.enum(["draft", "published", "unlisted", "scheduled"]),
+    /** Original language of the story. */
+    lang: z.enum(STORY_LANGS),
     publishAt: z.string(),
     publicationId: z.number().int().min(0),
     coverUrl: z.string().trim().refine(okUrl, "Use an uploaded image or an http(s) URL"),
@@ -68,6 +74,7 @@ export const emptyStory = (): StoryForm => ({
   subtitle: "",
   body: "",
   status: "draft",
+  lang: "uz",
   coverUrl: "",
   tags: [],
   categoryIds: [],
@@ -77,6 +84,7 @@ export const emptyStory = (): StoryForm => ({
 });
 
 export const toDraft = (f: StoryForm) => ({
+  lang: f.lang,
   title: f.title.trim(),
   subtitle: f.subtitle.trim(),
   body: f.body,
@@ -95,6 +103,7 @@ export const storyToForm = (p: {
   subtitle: string;
   body: string;
   status: string;
+  lang?: string | undefined;
   cover_url: string;
   tags: string[];
   category_ids?: number[] | null | undefined;
@@ -106,6 +115,7 @@ export const storyToForm = (p: {
   subtitle: p.subtitle,
   body: p.body,
   status: p.status === "draft" ? "draft" : p.status === "scheduled" ? "scheduled" : p.status === "unlisted" ? "unlisted" : "published",
+  lang: storyLang(p.lang),
   coverUrl: p.cover_url,
   tags: p.tags,
   categoryIds: p.category_ids ?? [],

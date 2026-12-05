@@ -14,6 +14,7 @@ export function sameStory(a: StoryForm, b: StoryForm): boolean {
     a.title === b.title &&
     a.subtitle === b.subtitle &&
     a.body === b.body &&
+    a.lang === b.lang &&
     a.coverUrl === b.coverUrl &&
     a.publishAt === b.publishAt &&
     a.publicationId === b.publicationId &&

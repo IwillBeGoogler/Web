@@ -48,8 +48,27 @@ export const daySchema = z.object({
   title: z.string(),
   slug: z.string(),
   author: z.string(),
+  /** Published after the day it fills: shown late, not counted. */
+  late: z.boolean().default(false),
 });
 export type Day = z.infer<typeof daySchema>;
+
+/**
+ * The days a post may fill when published: from the start to today (in the
+ * challenge's zone), newest first, paused dates left out.
+ */
+export function postDays(c: Pick<Challenge, "start_date" | "days" | "skips">, today: string): { n: number; date: string }[] {
+  const paused = new Set(c.skips.filter((s) => s.kind === "pause").map((s) => s.date));
+  const start = Date.parse(`${c.start_date}T00:00:00Z`);
+  const out: { n: number; date: string }[] = [];
+  for (let i = 0, n = 0; n < c.days; i++) {
+    const date = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
+    if (date > today) break;
+    if (paused.has(date)) continue;
+    out.push({ n: ++n, date });
+  }
+  return out.reverse();
+}
 
 export const statsSchema = z.object({
   days_done: z.number(),
@@ -259,7 +278,8 @@ export function cells(c: ChallengeDetail, plan?: Ticks): Cell[] {
     // during a pause "today" stays on the day before it, which is over
     const past = c.stats.ended || (c.stats.today > 0 && (n < c.stats.today || (c.stats.paused && n === c.stats.today)));
     let state: DayState;
-    if (entry || checked.has(date)) state = "done";
+    if ((entry && !entry.late) || checked.has(date)) state = "done";
+    else if (entry?.late) state = "late";
     else if (skips.get(date) === "rest") state = "rest";
     else if (frozen.has(date)) state = "frozen";
     else if (n === c.stats.today && !past) state = "today";

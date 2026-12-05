@@ -355,9 +355,9 @@ describe("EditorPage markdown mode", () => {
     await user.type(screen.getByLabelText("Add a topic"), "zz{Backspace}{Backspace}{Backspace}");
     await user.type(screen.getByLabelText("Add a topic"), "{Enter}x,");
     // byline
-    await user.selectOptions(screen.getByRole("combobox"), "5");
+    await user.selectOptions(screen.getByLabelText("Post as"), "5");
     // cover
-    const file = screen.getByLabelText(/Drop a cover/i, { selector: "input" });
+    const file = screen.getByLabelText(/Drop or paste a cover/i, { selector: "input" });
     const big = new File(["x"], "big.png", { type: "image/png" });
     Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
     fireEvent.change(file, { target: { files: [big] } });
@@ -378,6 +378,32 @@ describe("EditorPage markdown mode", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/me/stories"));
     expect(sent.status).toBe("scheduled");
     expect(sent.publication_id).toBe(5);
+  });
+
+  it("publish dialog: pasted image becomes the cover, language is sent", async () => {
+    signedIn();
+    noPubs();
+    let sent: Record<string, unknown> = {};
+    server.use(
+      http.post(api("/posts"), async ({ request }) => {
+        sent = (await request.json()) as never;
+        return HttpResponse.json({ data: makePost({ id: 13, title: "T", slug: "t" }) }, { status: 201 });
+      }),
+    );
+    const up = vi.spyOn(engagementRepository, "upload").mockResolvedValue("/api/uploads/p.png");
+    const { user } = await renderRouted(<EditorPage />, { path: "/new-story" });
+    await user.type(screen.getByLabelText("Title"), "T");
+    await user.type(screen.getByLabelText("Story body (Markdown)"), "body");
+    await user.click(screen.getByRole("button", { name: "Ship it" }));
+    const dialog = await screen.findByRole("dialog");
+    const png = new File(["x"], "p.png", { type: "image/png" });
+    fireEvent.paste(dialog, { clipboardData: { files: [png], items: [] } });
+    expect(await screen.findByAltText("Cover")).toBeInTheDocument();
+    expect(up).toHaveBeenCalledWith(png);
+    await user.selectOptions(screen.getByLabelText("Story language"), "ru");
+    await user.click(screen.getByRole("button", { name: "Ship now" }));
+    await waitFor(() => expect(sent.lang).toBe("ru"));
+    expect(sent.cover_url).toBe("/api/uploads/p.png");
   });
 
   it("publish dialog schedule with past time shows validation toast", async () => {

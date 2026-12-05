@@ -10,6 +10,7 @@ const copySchema = z.object({
     subtitle: z.string(),
     body: z.string(),
     status: z.enum(["draft", "published", "unlisted", "scheduled"]),
+    lang: z.enum(["uz", "ru", "en"]).default("uz"),
     publishAt: z.string(),
     publicationId: z.number(),
     coverUrl: z.string(),

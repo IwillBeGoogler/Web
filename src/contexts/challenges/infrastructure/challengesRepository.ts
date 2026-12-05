@@ -106,12 +106,13 @@ export const challengesRepository = {
   telegram: async (signal?: AbortSignal) => (await http("/me/telegram", { schema: dataEnvelope(telegramSchema), signal })).data,
   telegramLink: async () => (await http("/me/telegram/link", { method: "POST", schema: dataEnvelope(telegramLinkSchema) })).data.url,
   telegramUnlink: () => http("/me/telegram", { method: "DELETE" }).then(done),
-  link: (id: number, postId: number) => http(`/challenges/${id}/posts/${postId}`, { method: "PUT" }).then(done),
+  /** day is the challenge date the post fills; empty means its publish date. */
+  link: (id: number, postId: number, day = "") => http(`/challenges/${id}/posts/${postId}`, { method: "PUT", ...(day && { body: { day } }) }).then(done),
   unlink: (id: number, postId: number) => http(`/challenges/${id}/posts/${postId}`, { method: "DELETE" }).then(done),
-  /** Moves a post from one challenge to another; 0 means none. */
-  async setPost(postId: number, from: number, to: number) {
-    if (from === to) return;
-    if (from) await challengesRepository.unlink(from, postId);
-    if (to) await challengesRepository.link(to, postId);
+  /** Moves a post from one challenge to another (0 means none), onto day when given. */
+  async setPost(postId: number, from: number, to: number, day = "") {
+    if (from === to && !(to && day)) return;
+    if (from && from !== to) await challengesRepository.unlink(from, postId);
+    if (to) await challengesRepository.link(to, postId, day);
   },
 };

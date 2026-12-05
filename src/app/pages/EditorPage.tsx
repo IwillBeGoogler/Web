@@ -17,12 +17,13 @@ import { displayName } from "@/contexts/identity/domain/account";
 import { adopted } from "@/contexts/publishing/application/adopted";
 import { useStorySaver } from "@/contexts/publishing/application/useStorySaver";
 import { canAutosave, clockTime, type ServerStatus, sameStory } from "@/contexts/publishing/domain/autosave";
+import { coverFromClipboard } from "@/contexts/publishing/domain/clipboardImage";
 import type { GlossaryEntry } from "@/contexts/publishing/domain/glossary";
 import { insertBlock, LIVE_STARTER } from "@/contexts/publishing/domain/insert";
 import { type LocalCopy, localDraft, shouldOfferRestore } from "@/contexts/publishing/domain/localDraft";
 import { gridTextToMarkdown, htmlTablesToMarkdown } from "@/contexts/publishing/domain/pasteTable";
 import { diffStats } from "@/contexts/publishing/domain/revision";
-import { emptyStory, normTags, type StoryForm, storyFormSchema, storyToForm } from "@/contexts/publishing/domain/story";
+import { emptyStory, normTags, type StoryForm, type StoryLang, storyFormSchema, storyToForm } from "@/contexts/publishing/domain/story";
 import { type ImageResult, imageFiles, settlePlaceholder, shiftCaret, uploadImages } from "@/contexts/publishing/domain/uploadImages";
 import { studioRepository } from "@/contexts/publishing/infrastructure/storyRepository";
 import type { RichProblem } from "@/contexts/publishing/rich/markdown";
@@ -34,7 +35,7 @@ import { postPath, readTime } from "@/contexts/reading/domain/post";
 import { type TopicNode, topicName } from "@/contexts/reading/domain/topic";
 import { reportError } from "@/shared/errorReporting";
 import { ApiError, explainError } from "@/shared/http";
-import { type MessageKey, useLang, useT } from "@/shared/i18n";
+import { LANGS, type MessageKey, useLang, useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { shortDate } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
@@ -221,6 +222,7 @@ function PublishDialog({
   const [later, setLater] = useState(!!publishAt);
   const [visibility, setVisibility] = useState<"published" | "unlisted">(initialVisibility);
   const cover = useWatch({ control: form.control, name: "coverUrl" });
+  const storyLang = useWatch({ control: form.control, name: "lang" });
   const tags = useWatch({ control: form.control, name: "tags" });
   const categoryIds = useWatch({ control: form.control, name: "categoryIds" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -235,12 +237,35 @@ function PublishDialog({
       <span className="sr-only">{done === true ? "complete" : "optional"}</span>
     </span>
   );
+  const setCover = async (f: File) => {
+    if (f.size > MAX_COVER) return setErr("Image must be 5 MB or smaller.");
+    setErr("");
+    setUploading(true);
+    try {
+      form.setValue("coverUrl", await engagementRepository.upload(f), { shouldDirty: true });
+    } catch (x) {
+      toast.error(x);
+    } finally {
+      setUploading(false);
+    }
+  };
+  /** Ctrl/Cmd+V with an image on the clipboard sets it as the cover; text pastes go on as usual. */
+  const onPaste = (e: React.ClipboardEvent) => {
+    const pic = coverFromClipboard(e.clipboardData);
+    if (!pic) return;
+    e.preventDefault();
+    if (pic.problem === "type") return setErr("Use a PNG, JPG, WebP or GIF image.");
+    void setCover(pic.file);
+  };
   const timeOk = !later || (!!publishAt && !form.formState.errors.publishAt);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay-fade fixed inset-0 z-50 bg-overlay" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-50 w-full max-w-[440px] overflow-y-auto border-l border-line-strong bg-card p-6 md:p-8">
+        <Dialog.Content
+          onPaste={onPaste}
+          className="fixed inset-y-0 right-0 z-50 w-full max-w-[440px] overflow-y-auto border-l border-line-strong bg-card p-6 md:p-8"
+        >
           <Dialog.Close asChild>
             <Button variant="ghost-icon" aria-label="Close" className="absolute top-4 right-4">
               <XIcon aria-hidden />
@@ -264,26 +289,16 @@ function PublishDialog({
                   ) : (
                     <>
                       <ImageIcon className="mb-2 size-6" aria-hidden />
-                      {uploading ? "Uploading…" : "Drop a cover image (PNG, JPG, WebP, GIF · max 5 MB)"}
+                      {uploading ? "Uploading…" : "Drop or paste a cover image (PNG, JPG, WebP, GIF · max 5 MB)"}
                     </>
                   )}
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/gif"
                     className="sr-only"
-                    onChange={async (e) => {
+                    onChange={(e) => {
                       const f = e.target.files?.[0];
-                      if (!f) return;
-                      if (f.size > MAX_COVER) return setErr("Image must be 5 MB or smaller.");
-                      setErr("");
-                      setUploading(true);
-                      try {
-                        form.setValue("coverUrl", await engagementRepository.upload(f), { shouldDirty: true });
-                      } catch (x) {
-                        toast.error(x);
-                      } finally {
-                        setUploading(false);
-                      }
+                      if (f) void setCover(f);
                     }}
                   />
                 </label>
@@ -340,6 +355,20 @@ function PublishDialog({
                     {pubs.data?.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="mt-3 block font-mono text-[11px] tracking-[0.1em] text-muted uppercase">
+                  {t("publish.lang")}
+                  <select
+                    className={cn(inputBoxCls, "mt-1 font-sans normal-case tracking-normal text-fg")}
+                    value={storyLang}
+                    onChange={(e) => form.setValue("lang", e.target.value as StoryLang, { shouldDirty: true })}
+                  >
+                    {LANGS.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.label}
                       </option>
                     ))}
                   </select>
@@ -533,10 +562,12 @@ export function EditorPage({ id: routeId }: { id?: number }) {
   const nav = useNavigate();
   const existing = useQuery({ ...postByIdQuery(id ?? 0), enabled: !!id });
   const [postId, setPostId] = useState(id);
-  const form = useForm<StoryForm>({ resolver: zodResolver(storyFormSchema), defaultValues: emptyStory() });
+  const uiLang = useLang();
+  const [blank] = useState(() => ({ ...emptyStory(), lang: uiLang }));
+  const form = useForm<StoryForm>({ resolver: zodResolver(storyFormSchema), defaultValues: blank });
   const bodyNow = () => form.getValues("body") ?? "";
   // what the server holds; "unsaved" is values vs this, never the form's own dirty flag (a save must not reset typed text)
-  const [saved, setSaved] = useState<StoryForm>(emptyStory);
+  const [saved, setSaved] = useState<StoryForm>(blank);
   const [ready, setReady] = useState(!id);
   const [banner, setBanner] = useState<LocalCopy | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -753,16 +784,19 @@ export function EditorPage({ id: routeId }: { id?: number }) {
   // the challenge picked in the publish dialog; null until the author touches it
   const running = useQuery({ ...runningChallengesQuery(), enabled: publishing && !!me });
   const [picked, setPicked] = useState<number | null>(null);
+  // the challenge day the story fills; "" is its publish date
+  const [pickedDay, setPickedDay] = useState("");
   const linked = (postId && running.data?.find((c) => c.post_ids.includes(postId))?.id) || 0;
   const { setPost: setChallengePost } = useChallengeMutations();
   /** After a save: moves the story to the picked challenge. A failure only warns, the story is saved. */
   const saveChallenge = async (id: number) => {
-    if (picked === null) return;
+    if (picked === null && !pickedDay) return;
     // the post's current link: the server's list knows it, also for a story first saved from this dialog
     const from = running.data?.find((c) => c.post_ids.includes(id))?.id ?? 0;
     try {
-      await setChallengePost.mutateAsync({ postId: id, from, to: picked });
+      await setChallengePost.mutateAsync({ postId: id, from, to: picked ?? from, day: pickedDay });
       setPicked(null);
+      setPickedDay("");
     } catch (e) {
       toast.error(e);
     }
@@ -1262,7 +1296,16 @@ export function EditorPage({ id: routeId }: { id?: number }) {
         pending={saver.saving}
         onPublish={(when, visibility) => submit(when === "later" ? "scheduled" : visibility)}
         initialVisibility={isUnlisted ? "unlisted" : "published"}
-        challenge={{ challenges: running.data ?? [], value: picked ?? linked, onChange: setPicked }}
+        challenge={{
+          challenges: running.data ?? [],
+          value: picked ?? linked,
+          onChange: (id) => {
+            setPicked(id);
+            setPickedDay("");
+          },
+          day: pickedDay,
+          onDay: setPickedDay,
+        }}
       />
       {postId ? (
         <Revisions

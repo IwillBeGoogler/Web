@@ -31,6 +31,7 @@ describe("EditorPage", () => {
     await user.click(screen.getByRole("button", { name: "Ship now" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/@admin/my-story"));
     expect(sent).toEqual({
+      lang: "en",
       title: "My story",
       subtitle: "",
       body: "Once upon a time",

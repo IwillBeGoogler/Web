@@ -24,6 +24,7 @@ describe("story", () => {
       status: "published",
     });
     expect(toDraft(f)).toEqual({
+      lang: "uz",
       title: "Hello",
       subtitle: "",
       body: "text",
@@ -47,6 +48,7 @@ describe("story", () => {
         tags: ["x"],
       }),
     ).toEqual({
+      lang: "uz",
       title: "T",
       subtitle: "S",
       body: "B",
@@ -112,5 +114,16 @@ describe("scheduling", () => {
         publish_at: new Date("2099-05-06T07:08").toISOString(),
       }).publishAt,
     ).toBe("2099-05-06T07:08");
+  });
+});
+
+describe("story language", () => {
+  it("defaults to uz, is sent as lang and read back", () => {
+    expect(emptyStory().lang).toBe("uz");
+    expect(toDraft({ ...emptyStory(), lang: "ru" }).lang).toBe("ru");
+    const p = { title: "t", subtitle: "", body: "", status: "draft", cover_url: "", tags: [] };
+    expect(storyToForm({ ...p, lang: "en" }).lang).toBe("en");
+    expect(storyToForm({ ...p, lang: "xx" }).lang).toBe("uz");
+    expect(storyToForm(p).lang).toBe("uz");
   });
 });

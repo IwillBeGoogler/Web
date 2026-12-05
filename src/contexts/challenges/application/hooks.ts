@@ -74,7 +74,8 @@ export function useChallengeMutations() {
     }),
     claim: useMutation({ mutationFn: challengesRepository.claim, onSettled: refresh }),
     setPost: useMutation({
-      mutationFn: ({ postId, from, to }: { postId: number; from: number; to: number }) => challengesRepository.setPost(postId, from, to),
+      mutationFn: ({ postId, from, to, day }: { postId: number; from: number; to: number; day?: string }) =>
+        challengesRepository.setPost(postId, from, to, day),
       onSettled: refresh,
     }),
   };
