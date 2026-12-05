@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hasAnyContent, sameStory } from "./autosave";
-import type { StoryForm } from "./story";
+import { STORY_LANGS, type StoryForm } from "./story";
 
 const copySchema = z.object({
   v: z.literal(1),
@@ -10,7 +10,7 @@ const copySchema = z.object({
     subtitle: z.string(),
     body: z.string(),
     status: z.enum(["draft", "published", "unlisted", "scheduled"]),
-    lang: z.enum(["uz", "ru", "en"]).default("uz"),
+    lang: z.enum(STORY_LANGS).default("uz"),
     publishAt: z.string(),
     publicationId: z.number(),
     coverUrl: z.string(),

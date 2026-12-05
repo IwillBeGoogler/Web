@@ -19,8 +19,36 @@ export const toLocalInput = (iso: string | null | undefined) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-export const STORY_LANGS = ["uz", "ru", "en"] as const;
-export type StoryLang = (typeof STORY_LANGS)[number];
+/** The 25 languages a story can be written in; the codes match the backend's post.Langs. */
+export const STORY_LANGUAGES = [
+  { id: "uz", label: "O‘zbekcha", flag: "🇺🇿" },
+  { id: "ru", label: "Русский", flag: "🇷🇺" },
+  { id: "en", label: "English", flag: "🇬🇧" },
+  { id: "zh", label: "中文", flag: "🇨🇳" },
+  { id: "hi", label: "हिन्दी", flag: "🇮🇳" },
+  { id: "es", label: "Español", flag: "🇪🇸" },
+  { id: "fr", label: "Français", flag: "🇫🇷" },
+  { id: "ar", label: "العربية", flag: "🇸🇦" },
+  { id: "pt", label: "Português", flag: "🇧🇷" },
+  { id: "bn", label: "বাংলা", flag: "🇧🇩" },
+  { id: "ur", label: "اردو", flag: "🇵🇰" },
+  { id: "id", label: "Bahasa Indonesia", flag: "🇮🇩" },
+  { id: "de", label: "Deutsch", flag: "🇩🇪" },
+  { id: "ja", label: "日本語", flag: "🇯🇵" },
+  { id: "tr", label: "Türkçe", flag: "🇹🇷" },
+  { id: "ko", label: "한국어", flag: "🇰🇷" },
+  { id: "vi", label: "Tiếng Việt", flag: "🇻🇳" },
+  { id: "it", label: "Italiano", flag: "🇮🇹" },
+  { id: "fa", label: "فارسی", flag: "🇮🇷" },
+  { id: "pl", label: "Polski", flag: "🇵🇱" },
+  { id: "uk", label: "Українська", flag: "🇺🇦" },
+  { id: "kk", label: "Қазақша", flag: "🇰🇿" },
+  { id: "th", label: "ไทย", flag: "🇹🇭" },
+  { id: "nl", label: "Nederlands", flag: "🇳🇱" },
+  { id: "sw", label: "Kiswahili", flag: "🇰🇪" },
+] as const;
+export type StoryLang = (typeof STORY_LANGUAGES)[number]["id"];
+export const STORY_LANGS = STORY_LANGUAGES.map((l) => l.id) as [StoryLang, ...StoryLang[]];
 const storyLang = (l: string | null | undefined): StoryLang => STORY_LANGS.find((x) => x === l) ?? "uz";
 
 export const normTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim().toLowerCase()).filter(Boolean))];

@@ -23,7 +23,7 @@ import { insertBlock, LIVE_STARTER } from "@/contexts/publishing/domain/insert";
 import { type LocalCopy, localDraft, shouldOfferRestore } from "@/contexts/publishing/domain/localDraft";
 import { gridTextToMarkdown, htmlTablesToMarkdown } from "@/contexts/publishing/domain/pasteTable";
 import { diffStats } from "@/contexts/publishing/domain/revision";
-import { emptyStory, normTags, type StoryForm, type StoryLang, storyFormSchema, storyToForm } from "@/contexts/publishing/domain/story";
+import { emptyStory, normTags, STORY_LANGUAGES, type StoryForm, type StoryLang, storyFormSchema, storyToForm } from "@/contexts/publishing/domain/story";
 import { type ImageResult, imageFiles, settlePlaceholder, shiftCaret, uploadImages } from "@/contexts/publishing/domain/uploadImages";
 import { studioRepository } from "@/contexts/publishing/infrastructure/storyRepository";
 import type { RichProblem } from "@/contexts/publishing/rich/markdown";
@@ -35,7 +35,7 @@ import { postPath, readTime } from "@/contexts/reading/domain/post";
 import { type TopicNode, topicName } from "@/contexts/reading/domain/topic";
 import { reportError } from "@/shared/errorReporting";
 import { ApiError, explainError } from "@/shared/http";
-import { LANGS, type MessageKey, useLang, useT } from "@/shared/i18n";
+import { type MessageKey, useLang, useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { shortDate } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
@@ -366,9 +366,9 @@ function PublishDialog({
                     value={storyLang}
                     onChange={(e) => form.setValue("lang", e.target.value as StoryLang, { shouldDirty: true })}
                   >
-                    {LANGS.map((l) => (
+                    {STORY_LANGUAGES.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {l.label}
+                        {l.flag} {l.label}
                       </option>
                     ))}
                   </select>
