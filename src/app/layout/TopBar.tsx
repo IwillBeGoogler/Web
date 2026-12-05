@@ -67,7 +67,7 @@ function SearchBox() {
   return (
     <form
       role="search"
-      className="hidden h-9 w-72 items-center gap-2 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-2.5 font-mono text-[12px] text-muted focus-within:border-fg focus-within:bg-card focus-within:shadow-[2px_2px_0_0_var(--fg)] md:flex lg:w-96"
+      className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-2.5 font-mono text-[12px] text-muted focus-within:border-fg focus-within:bg-card focus-within:shadow-[2px_2px_0_0_var(--fg)] md:flex md:max-w-72 lg:max-w-96"
       onSubmit={(e) => {
         e.preventDefault();
         if (q.trim()) void nav({ to: "/search", search: { q: q.trim() } });
@@ -235,7 +235,7 @@ export function TopBar() {
       <div className="mx-auto flex h-full max-w-shell items-center gap-2 px-4 md:gap-4 md:px-6">
         <Logo />
         {sep}
-        <nav aria-label="Primary" className="seg hidden md:inline-flex">
+        <nav aria-label="Primary" className="seg hidden max-w-none shrink-0 overflow-visible md:inline-flex">
           {me ? (
             <StoriesMenu />
           ) : (
