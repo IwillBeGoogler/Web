@@ -6,7 +6,7 @@ vi.mock('@xyflow/react', async (orig) => ({
   ...(await orig<typeof import('@xyflow/react')>()),
   ViewportPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useReactFlow: () => rf,
-  useStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 2] }),
+  useViewportStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 2] }),
 }));
 import { useSession } from '../../api/session';
 import type { ApiComment, CommentThread } from '../../api/types';

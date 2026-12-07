@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { ViewportPortal, getNodesBounds, useReactFlow, useStore } from '@xyflow/react';
+import { ViewportPortal, getNodesBounds, useReactFlow, useViewportStore } from '@xyflow/react';
 import { followTransform, smoothCursor, type Pt } from '../../collab/presenceMath';
 import { useCollabStore } from '../../collab/store';
 import { absolutePosition, nodeSize } from '../../lib/graph';
@@ -15,7 +15,7 @@ const CURSOR_TAU_MS = 70;
 export function PresenceLayer() {
   const people = useCollabStore((s) => s.people);
   const nodes = useDiagramStore((s) => s.nodes);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const els = useRef(new Map<number, HTMLElement>());
   const pos = useRef(new Map<number, Pt>());
   const target = useRef(new Map<number, Pt | null>());
@@ -104,9 +104,9 @@ export function PresenceLayer() {
 export function PresencePublisher() {
   const session = useCollabStore((s) => s.session);
   const { screenToFlowPosition, setViewport } = useReactFlow();
-  const [tx, ty, zoom] = useStore((s) => s.transform);
-  const width = useStore((s) => s.width);
-  const height = useStore((s) => s.height);
+  const [tx, ty, zoom] = useViewportStore((s) => s.transform);
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
   const follow = useCollabStore((s) => s.follow);
   const people = useCollabStore((s) => s.people);
   const lastRect = useRef<string>('');
@@ -199,9 +199,9 @@ export function FollowBanner() {
 export function MinimapPeers({ width, height, left, bottom }: { width: number; height: number; left: number; bottom: number }) {
   const people = useCollabStore((s) => s.people);
   const nodes = useDiagramStore((s) => s.nodes);
-  const [tx, ty, zoom] = useStore((s) => s.transform);
-  const vw = useStore((s) => s.width);
-  const vh = useStore((s) => s.height);
+  const [tx, ty, zoom] = useViewportStore((s) => s.transform);
+  const vw = useViewportStore((s) => s.width);
+  const vh = useViewportStore((s) => s.height);
   const box = useMemo(() => {
     const view = { x: -tx / zoom, y: -ty / zoom, width: vw / zoom, height: vh / zoom };
     let b = view;

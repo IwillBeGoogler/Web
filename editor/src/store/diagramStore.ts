@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { applyEdgeChanges, applyNodeChanges, type Connection, type EdgeChange, type NodeChange } from '@xyflow/react';
+import { EdgeChangeset, NodeChangeset, type Connection, type EdgeChange, type NodeChange } from '@xyflow/react';
 import { registerCustomIcons } from '../data/customIcons';
 import type {
   EdgeData,
@@ -1027,12 +1027,12 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
     set((s) => {
       const locked = new Set(s.nodes.filter((n) => n.data.locked).map((n) => n.id));
       const allowed = changes.filter((c) => !((c.type === 'position' || c.type === 'remove') && locked.has(c.id)));
-      return { nodes: applyNodeChanges(allowed, s.nodes) };
+      return { nodes: new NodeChangeset<DiagramNode>(allowed).applyTo(s.nodes) };
     }),
   onEdgesChange: (changes) =>
     set((s) => {
       const locked = new Set(s.edges.filter((e) => e.data?.locked).map((e) => e.id));
-      return { edges: applyEdgeChanges(changes.filter((c) => !(c.type === 'remove' && locked.has(c.id))), s.edges) };
+      return { edges: new EdgeChangeset<DiagramEdge>(changes.filter((c) => !(c.type === 'remove' && locked.has(c.id)))).applyTo(s.edges) };
     }),
 
   transform: (fn) => {

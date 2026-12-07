@@ -1,7 +1,7 @@
 import { editNewNode } from '../lib/editOnAdd';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import {
-  Background, BackgroundVariant, ConnectionMode, MiniMap, ReactFlow, SelectionMode, ViewportPortal, useReactFlow, useStore, type Node,
+  Background, BackgroundVariant, ConnectionMode, EdgeChangeset, MiniMap, NodeChangeset, ReactFlow, SelectionMode, ViewportPortal, useReactFlow, useViewportStore, type Node,
 } from '@xyflow/react';
 import { useDiagramStore } from '../store/diagramStore';
 import { useUiStore } from '../store/uiStore';
@@ -37,7 +37,7 @@ import { edgeTypes, type EdgeUi } from './edges/DiagramEdge';
 import { isContainer } from '../lib/graph';
 import { computeGuides, type GuideLine } from '../lib/guides';
 import { absolutePosition, nodeSize } from '../lib/graph';
-import type { DiagramNode } from '../types';
+import type { DiagramEdge, DiagramNode } from '../types';
 import { FlowLayer } from './FlowLayer';
 import { COMPONENT_MIME } from './design/ComponentLibrary';
 import { executeAction } from '../lib/actions';
@@ -89,8 +89,10 @@ export function Canvas() {
   const edges = preview ? preview.edges : liveEdges;
   const liveOnNodesChange = useDiagramStore((s) => s.onNodesChange);
   const liveOnEdgesChange = useDiagramStore((s) => s.onEdgesChange);
-  const onNodesChange = preview ? previewNodesChange : liveOnNodesChange;
-  const onEdgesChange = preview ? previewEdgesChange : liveOnEdgesChange;
+  const handleNodes = preview ? previewNodesChange : liveOnNodesChange;
+  const handleEdges = preview ? previewEdgesChange : liveOnEdgesChange;
+  const onNodesChange = useCallback((cs: NodeChangeset<DiagramNode>) => handleNodes(cs.toArray()), [handleNodes]);
+  const onEdgesChange = useCallback((cs: EdgeChangeset<DiagramEdge>) => handleEdges(cs.toArray()), [handleEdges]);
   const connect = useDiagramStore((s) => s.connect);
   const addNode = useDiagramStore((s) => s.addNode);
   const addNodes = useDiagramStore((s) => s.placeNodes);
@@ -140,7 +142,7 @@ export function Canvas() {
   }, [timelineOpen]);
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
   const showMinimap = useUiStore((s) => s.showMinimap);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const [guides, setGuides] = useState<GuideLine[]>([]);
   const setNodePosition = useDiagramStore((s) => s.setNodePosition);
   const gridOpacity = Math.max(0, Math.min(1, (zoom - 0.25) / 0.5));

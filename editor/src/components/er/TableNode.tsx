@@ -1,5 +1,5 @@
 // table card, key badges and column rows from internal/ui/assets/app.js + app.css.
-import { Handle, Position, useReactFlow, useStore, type NodeProps } from '@xyflow/react';
+import { Handle, Position, useReactFlow, useViewportStore, type NodeProps } from '@xyflow/react';
 import { ChevronDown, ChevronRight, GripVertical, KeyRound, Link2, MessageSquare, Plus, X } from 'lucide-react';
 import type { DiagramNode } from '../../types';
 import { useDiagramStore } from '../../store/diagramStore';
@@ -19,7 +19,7 @@ export function TableNode({ id, data, selected }: NodeProps<DiagramNode>) {
   const updateData = useDiagramStore((s) => s.updateNodeData);
   const editingHeader = useUiStore((s) => s.editingId === id);
   const setEditing = useUiStore((s) => s.setEditing);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const field = useInlineEdit<'name' | 'type' | 'comment'>();
   const locked = !!data.locked;
   const accent = d.accent || DEFAULT_ACCENT;

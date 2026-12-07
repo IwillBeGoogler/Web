@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
-import { useStore, type NodeProps } from '@xyflow/react';
+import { useViewportStore, type NodeProps } from '@xyflow/react';
 import { ArrowLeftRight, Plus, Ruler, Trash2 } from 'lucide-react';
 import type { DiagramNode } from '../../types';
 import { useDiagramStore } from '../../store/diagramStore';
@@ -65,7 +65,7 @@ export function TimingNode({ id, data, selected }: NodeProps<DiagramNode>) {
   const d = timingOf({ data } as DiagramNode);
   const locked = !!data.locked;
   const update = useDiagramStore((s) => s.updateTiming);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const L = layoutTiming(d);
   const svgRef = useRef<SVGSVGElement>(null);
   const armed = useRef(false);

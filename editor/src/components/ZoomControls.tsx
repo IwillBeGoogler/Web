@@ -1,6 +1,6 @@
 import { useFit } from '../hooks/useFit';
 import { Grid3x3, Magnet, Maximize2, Minus, Plus } from 'lucide-react';
-import { useReactFlow, useStore } from '@xyflow/react';
+import { useReactFlow, useViewportStore } from '@xyflow/react';
 import { useUiStore } from '../store/uiStore';
 import { IconButton } from './ui/IconButton';
 import { t } from '../i18n';
@@ -9,7 +9,7 @@ import { t } from '../i18n';
 export function ZoomControls() {
   const { zoomIn, zoomOut, zoomTo } = useReactFlow();
   const fit = useFit();
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const showGrid = useUiStore((s) => s.showGrid);
   const snap = useUiStore((s) => s.snap);
   const toggleGrid = useUiStore((s) => s.toggleGrid);

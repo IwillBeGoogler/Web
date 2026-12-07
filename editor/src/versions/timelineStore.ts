@@ -1,4 +1,4 @@
-import { applyEdgeChanges, applyNodeChanges, type EdgeChange, type NodeChange } from '@xyflow/react';
+import { EdgeChangeset, NodeChangeset, type EdgeChange, type NodeChange } from '@xyflow/react';
 import { create } from 'zustand';
 import type { Api } from '../api/api';
 import type { VersionMeta } from '../api/types';
@@ -188,12 +188,12 @@ export async function afterRestore(): Promise<void> {
 export function previewNodesChange(changes: NodeChange<DiagramNode>[]): void {
   const p = get().preview;
   const ok = changes.filter((c) => c.type === 'dimensions' || c.type === 'select');
-  if (p && ok.length) set({ preview: { ...p, nodes: applyNodeChanges(ok, p.nodes) } });
+  if (p && ok.length) set({ preview: { ...p, nodes: new NodeChangeset<DiagramNode>(ok).applyTo(p.nodes) } });
 }
 export function previewEdgesChange(changes: EdgeChange<DiagramEdge>[]): void {
   const p = get().preview;
   const ok = changes.filter((c) => c.type === 'select');
-  if (p && ok.length) set({ preview: { ...p, edges: applyEdgeChanges(ok, p.edges) } });
+  if (p && ok.length) set({ preview: { ...p, edges: new EdgeChangeset<DiagramEdge>(ok).applyTo(p.edges) } });
 }
 /** true while a past version is drawn (the editor is read-only then) */
 export const usePreviewing = (): boolean => useTimeline((s) => s.preview !== null);

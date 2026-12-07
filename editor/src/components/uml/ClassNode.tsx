@@ -1,4 +1,4 @@
-import { Handle, Position, useStore, type NodeProps } from '@xyflow/react';
+import { Handle, Position, useViewportStore, type NodeProps } from '@xyflow/react';
 import { ChevronDown, ChevronRight, GripVertical, Link2, Plus, X } from 'lucide-react';
 import type { DiagramNode } from '../../types';
 import { useEffect, useMemo, useRef } from 'react';
@@ -32,7 +32,7 @@ export function ClassNode({ id, data, selected }: NodeProps<DiagramNode>) {
   const update = useDiagramStore((s) => s.updateClass);
   const editingHeader = useUiStore((s) => s.editingId === id);
   const setEditing = useUiStore((s) => s.setEditing);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const field = useInlineEdit<'text'>();
   const memberEdit = useUiStore((s) => (s.memberEdit?.nodeId === id ? s.memberEdit : null));
   // "Add attribute / operation" from the context menu: focus the new member for inline editing, like the + button

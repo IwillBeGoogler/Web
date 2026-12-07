@@ -1,4 +1,4 @@
-import { ViewportPortal, useReactFlow, useStore } from '@xyflow/react';
+import { ViewportPortal, useReactFlow, useViewportStore } from '@xyflow/react';
 import { MessageSquarePlus } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useSession } from '../../api/session';
@@ -23,7 +23,7 @@ export function CommentPins() {
   const fileId = useCommentsStore((s) => s.fileId);
   const meId = useSession((s) => s.user?.id ?? null);
   const nodes = useDiagramStore((s) => s.nodes);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const pins = useMemo(
     () =>
       threads

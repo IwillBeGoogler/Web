@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useStoreApi } from '@xyflow/react';
+import { useReactFlowStoreApi } from '@xyflow/react';
 import type { FlowPath } from '../lib/flow/paths';
 import { computeFrame, type FlowItem } from '../lib/flow/frame';
 import { SceneLoop } from '../landing/sceneLoop';
@@ -84,7 +84,7 @@ function draw(ctx: CanvasRenderingContext2D, items: FlowItem[], t: number) {
  */
 export function FlowLayer({ paths, visible }: { paths: FlowPath[]; visible?: (p: FlowPath) => boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const store = useStoreApi();
+  const store = useReactFlowStoreApi();
   const reduced = usePrefersReducedMotion();
   const live = useRef({ paths, visible });
   live.current = { paths, visible };
@@ -110,7 +110,7 @@ export function FlowLayer({ paths, visible }: { paths: FlowPath[]; visible?: (p:
     const ro = new ResizeObserver(() => { resize(); loop.still(); });
     ro.observe(parent);
     const render = (t: number) => {
-      const [tx, ty, zoom] = store.getState().transform;
+      const [tx, ty, zoom] = store.viewportStore.getState().transform;
       const dpr = cv.width / w;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
@@ -135,7 +135,7 @@ export function FlowLayer({ paths, visible }: { paths: FlowPath[]; visible?: (p:
     loopRef.current = loop;
     const onVis = () => loop.setVisible(document.visibilityState !== 'hidden');
     document.addEventListener('visibilitychange', onVis);
-    const unsub = reduced ? store.subscribe(() => loop.still()) : () => {}; // static chevrons follow pan / zoom
+    const unsub = reduced ? store.viewportStore.subscribe(() => loop.still()) : () => {}; // static chevrons follow pan / zoom
     loop.start();
     return () => {
       loop.stop();

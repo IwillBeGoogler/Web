@@ -1,4 +1,4 @@
-import { ViewportPortal, useStore } from '@xyflow/react';
+import { ViewportPortal, useViewportStore } from '@xyflow/react';
 import { useEffect } from 'react';
 import { diffSummary, type Change } from '../../lib/versionDiff';
 import { absolutePosition, nodeSize } from '../../lib/graph';
@@ -22,7 +22,7 @@ export function DiffOverlay() {
   const liveNodes = useDiagramStore((s) => s.nodes);
   const previewNodes = useTimeline((s) => s.preview?.nodes);
   const nodes = previewNodes ?? liveNodes; // while a past version is shown, positions come from it
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   if (!diff) return null;
   const box = (r: Rec, all: DiagramNode[]) => {
     const n = asNode(r);

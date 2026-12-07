@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const vp = vi.hoisted(() => ({ transform: [10, 20, 2] as number[], width: 400, height: 300 }));
-vi.mock('@xyflow/react', async (orig) => ({ ...(await orig<typeof import('@xyflow/react')>()), useStore: (sel: (s: typeof vp) => unknown) => sel(vp) }));
+vi.mock('@xyflow/react', async (orig) => ({ ...(await orig<typeof import('@xyflow/react')>()), useViewportStore: (sel: (s: typeof vp) => unknown) => sel(vp) }));
 import { useDiagramStore } from '../../store/diagramStore';
 import { useLayoutStore } from '../../store/layoutStore';
 import { useUiStore } from '../../store/uiStore';

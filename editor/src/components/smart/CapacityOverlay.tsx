@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ViewportPortal, useStore } from '@xyflow/react';
+import { ViewportPortal, useViewportStore } from '@xyflow/react';
 import { useCapacity } from '../../hooks/useCapacity';
 import { absolutePosition, nodeSize } from '../../lib/graph';
 import { useDiagramStore } from '../../store/diagramStore';
@@ -23,7 +23,7 @@ export function CapacityOverlay() {
   const showPath = useSmart((s) => s.capacity);
   const result = useCapacity(open);
   const nodes = useDiagramStore((s) => s.nodes);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const simulating = useSmart((s) => s.simulating);
   const setSimEdges = useSmart((s) => s.setSimEdges);
   // while simulating, tell the canvas which edges carry load (true = the target is overloaded / down)

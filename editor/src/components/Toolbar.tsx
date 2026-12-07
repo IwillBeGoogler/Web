@@ -1,7 +1,7 @@
 import { useSmart } from '../store/smartStore';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useReactFlow, useStore } from '@xyflow/react';
+import { useReactFlow, useViewportStore } from '@xyflow/react';
 import { ArrowLeft, ChevronDown, Ellipsis, File as FileIcon, FolderTree, Grid3x3, LayoutDashboard, LayoutTemplate, Maximize2, Minus, PanelLeft, PanelRight, Plus, Redo2, Settings as SettingsIcon, Spline, Undo2 } from 'lucide-react';
 import { useDiagramStore } from '../store/diagramStore';
 import { useSession } from '../api/session';
@@ -93,7 +93,7 @@ export function Toolbar({ onBack }: { onBack?: () => void }) {
   const phone = useMedia('(max-width: 639px)'); // logo, file switcher, Share and "⋯" only
   const { zoomIn, zoomOut, zoomTo } = useReactFlow();
   const fit = useFit();
-  const zoom = useStore((st) => st.transform[2]);
+  const zoom = useViewportStore((st) => st.transform[2]);
   const showGrid = useUiStore((st) => st.showGrid);
   const snap = useUiStore((st) => st.snap);
   const toggleGrid = useUiStore((st) => st.toggleGrid);

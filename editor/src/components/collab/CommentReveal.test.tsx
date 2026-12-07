@@ -7,7 +7,7 @@ const setCenter = vi.fn();
 vi.mock('@xyflow/react', async (orig) => ({
   ...(await orig<typeof import('@xyflow/react')>()),
   useReactFlow: () => ({ setCenter, getZoom: () => 0.5, screenToFlowPosition: (p: unknown) => p }),
-  useStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 1] }),
+  useViewportStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 1] }),
   ViewportPortal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 const { CommentPins } = await import('./CommentPins');

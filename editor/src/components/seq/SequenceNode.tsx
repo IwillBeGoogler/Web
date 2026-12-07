@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
-import { useStore, type NodeProps } from '@xyflow/react';
+import { useViewportStore, type NodeProps } from '@xyflow/react';
 import { BoxSelect, ListOrdered, MessageSquarePlus, StickyNote, Trash2, UserPlus, Link2 } from 'lucide-react';
 import type { DiagramNode } from '../../types';
 import { useDiagramStore } from '../../store/diagramStore';
@@ -76,7 +76,7 @@ export function SequenceNode({ id, data, selected }: NodeProps<DiagramNode>) {
   const d = sequenceOf({ data } as DiagramNode);
   const locked = !!data.locked;
   const update = useDiagramStore((s) => s.updateSequence);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const L = layoutSequence(d);
   const svgRef = useRef<SVGSVGElement>(null);
   const [sel, setSel] = useState<Sel>(null);

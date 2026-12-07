@@ -5,7 +5,7 @@ const rf = vi.hoisted(() => ({ zoomIn: vi.fn(), zoomOut: vi.fn(), zoomTo: vi.fn(
 vi.mock('@xyflow/react', async (orig) => ({
   ...(await orig<typeof import('@xyflow/react')>()),
   useReactFlow: () => rf,
-  useStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 1.5] }),
+  useViewportStore: (sel: (s: { transform: number[] }) => unknown) => sel({ transform: [0, 0, 1.5] }),
 }));
 
 import { ZoomBar } from './ZoomBar';

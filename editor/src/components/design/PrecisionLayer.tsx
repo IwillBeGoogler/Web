@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { useStore } from '@xyflow/react';
+import { useViewportStore } from '@xyflow/react';
 import { useDiagramStore } from '../../store/diagramStore';
 import { useUiStore } from '../../store/uiStore';
 import { newId } from '../../lib/graph';
@@ -56,7 +56,7 @@ export function GuideLines({ zoom }: { zoom: number }) {
   const pageId = useDiagramStore((s) => s.activePageId);
   const guides = useDiagramStore((s) => s.guides?.[pageId] ?? EMPTY);
   const setGuides = useDiagramStore((s) => s.setGuides);
-  const rf = useStore((s) => s.transform);
+  const rf = useViewportStore((s) => s.transform);
   const off = rulersTop(useLayoutStore((st) => st.wsbar));
   const drag = useRef<{ id: string; axis: 'x' | 'y' } | null>(null);
   const s = 1 / Math.max(zoom, 0.1);
@@ -96,9 +96,9 @@ export function GuideLines({ zoom }: { zoom: number }) {
 /** Rulers (top and left) in screen space; drag from one to pull out a guide. Shown only while the Rulers toggle is on. */
 export function Rulers() {
   const off = rulersTop(useLayoutStore((s) => s.wsbar));
-  const [tx, ty, zoom] = useStore((s) => s.transform);
-  const width = useStore((s) => s.width);
-  const height = useStore((s) => s.height);
+  const [tx, ty, zoom] = useViewportStore((s) => s.transform);
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
   const pageId = useDiagramStore((s) => s.activePageId);
   const setGuides = useDiagramStore((s) => s.setGuides);
   const pulling = useRef<string | null>(null);

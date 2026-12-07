@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useReactFlow, useStore } from '@xyflow/react';
+import { useReactFlow, useViewportStore } from '@xyflow/react';
 import { followTransform, type Rect as PRect } from '../../collab/presenceMath';
 import { useCollabStore } from '../../collab/store';
 import { detectSummon, findPresenter } from '../../lib/board/presence';
@@ -12,8 +12,8 @@ import { t } from '../../i18n';
 export function PresenterFollow() {
   const people = useCollabStore((s) => s.people);
   const { setViewport, getViewport } = useReactFlow();
-  const width = useStore((s) => s.width);
-  const height = useStore((s) => s.height);
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
   const follow = usePresenterFollow((s) => s.state);
   const dispatch = usePresenterFollow((s) => s.dispatch);
   const presentingMe = useBoardStore((s) => !!s.presenting);

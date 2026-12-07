@@ -10,7 +10,7 @@ vi.mock('@xyflow/react', async (orig) => ({
   ...(await orig<typeof import('@xyflow/react')>()),
   ViewportPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useReactFlow: () => ({ setViewport: rf.setViewport, screenToFlowPosition: rf.screenToFlowPosition }),
-  useStore: (sel: (s: typeof rf.vp) => unknown) => sel(rf.vp),
+  useViewportStore: (sel: (s: typeof rf.vp) => unknown) => sel(rf.vp),
 }));
 import { useCollabStore } from '../../collab/store';
 import type { Collaborator, RemoteState } from '../../collab/presenceMath';

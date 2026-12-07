@@ -1,4 +1,4 @@
-import { useReactFlow, useStore } from '@xyflow/react';
+import { useReactFlow, useViewportStore } from '@xyflow/react';
 import { useFit } from '../hooks/useFit';
 import { useUiStore } from '../store/uiStore';
 import { t } from '../i18n';
@@ -6,7 +6,7 @@ import { t } from '../i18n';
 export function ZoomBar() {
   const { zoomIn, zoomOut, zoomTo } = useReactFlow();
   const fit = useFit();
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const showGrid = useUiStore((s) => s.showGrid);
   const snap = useUiStore((s) => s.snap);
   const toggleGrid = useUiStore((s) => s.toggleGrid);
