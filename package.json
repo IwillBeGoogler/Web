@@ -57,7 +57,7 @@
     "katex": "0.19.1",
     "lib0": "0.2.120",
     "lucide-react": "^1.87.0",
-    "mermaid": "11.17.2",
+    "mermaid": "12.4.1",
     "motion": "^14.14.0",
     "mqtt": "5.17.0",
     "perfect-freehand": "1.2.3",
