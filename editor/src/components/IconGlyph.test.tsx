@@ -47,7 +47,8 @@ describe('runtime fallback', () => {
     const { container } = render(<IconGlyph iconId="broken-logo" />);
     expect(container.querySelector('.icon-pending')).not.toBeNull(); // while loading
     await waitFor(() => expect(container.querySelector('[data-fallback="true"]')).not.toBeNull());
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('broken-logo'));
+    // the warning comes from a passive effect, which may run after the fallback is already in the DOM
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('broken-logo')));
     warn.mockRestore();
   });
   it('a pack missing the key also falls back', async () => {

@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { delay, HttpResponse, http } from "msw";
+import { HttpResponse, http } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { authDialog } from "@/contexts/identity/application/authDialog";
 import { tokens } from "@/shared/api";
@@ -103,15 +103,21 @@ describe("CategoriesMenu", () => {
   });
 
   it("shows a placeholder while loading and nothing when there are no topics", async () => {
+    // hold the response until the placeholder was seen: a fixed delay raced the menu opening on a loaded CI runner
+    let release = () => {};
+    const held = new Promise<void>((r) => {
+      release = r;
+    });
     server.use(
       http.get(api("/categories"), async () => {
-        await delay(50);
+        await held;
         return HttpResponse.json({ data: [] });
       }),
     );
     const { user } = await renderRouted(<CategoriesMenu />);
     const menu = await openMenu(user, "Categories");
     expect(within(menu).getByText("…")).toBeInTheDocument();
+    release();
     await waitFor(() => expect(within(menu).queryByText("…")).toBeNull());
     expect(within(menu).queryAllByRole("menuitem")).toHaveLength(0);
   });

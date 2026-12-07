@@ -43,9 +43,12 @@ rollback() {
 	exit 1
 }
 
-docker run -d --name "$name" --network "$NETWORK" --network-alias "$SERVICE" --restart unless-stopped \
+# Image runs as uid 101 (nginx-unprivileged): tmpfs mounts default to root 0755, so nginx could not write
+# conf.d (envsubst template), pid or temp files. Mount them owned by 101.
+tmpfs_opts=uid=101,gid=101,mode=0755
+$1 "$name" --network "$NETWORK" --network-alias "$SERVICE" --restart unless-stopped \
 	--memory "$MEMORY" --cpus "$CPUS" \
-	--read-only --tmpfs /tmp --tmpfs /var/run --tmpfs /var/cache/nginx --tmpfs /etc/nginx/conf.d \
+	--read-only --tmpfs "/tmp:$tmpfs_opts" --tmpfs "/var/run:$tmpfs_opts" --tmpfs "/var/cache/nginx:$tmpfs_opts" --tmpfs "/etc/nginx/conf.d:$tmpfs_opts" \
 	--sysctl net.ipv4.ip_unprivileged_port_start=0 \
 	--cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add NET_BIND_SERVICE --cap-add SETGID --cap-add SETUID \
 	--security-opt no-new-privileges:true \
