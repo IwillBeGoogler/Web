@@ -1,6 +1,8 @@
 import type { en } from "./en";
 
 export const uz: Record<keyof typeof en, string> = {
+  "dialog.cancel": "Bekor qilish",
+  "dialog.ok": "OK",
   "nav.search": "Qidirish",
   "nav.write": "Yangi qoralama",
   "nav.signIn": "Kirish",

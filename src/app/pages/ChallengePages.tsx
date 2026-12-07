@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { Wordmark } from "@/app/layout/Logo";
 import { Catalog } from "@/contexts/challenges/ui/Catalog";
 import { CertificatePage } from "@/contexts/challenges/ui/CertificatePage";
@@ -66,7 +67,14 @@ export function CatalogRoute() {
 }
 
 export function InviteRoute() {
-  const token = useLocation({ select: (l) => l.hash });
+  const hash = useLocation({ select: (l) => l.hash });
+  // The invite token is a bearer secret: keep it here, then scrub it from the address bar (history, referrers, analytics).
+  const kept = useRef("");
+  if (hash) kept.current = hash;
+  const token = kept.current;
+  useEffect(() => {
+    if (hash) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, [hash]);
   return (
     <Shell>
       <InvitePage key={token} token={token} />

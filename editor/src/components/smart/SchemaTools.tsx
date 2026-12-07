@@ -25,7 +25,7 @@ interface Picked { result: IntrospectResult; target: ImportTarget; name: string 
 export function LiveDbForm({ done, cancel }: CustomApi<Picked>) {
   const id = useId();
   const [dialect, setDialect] = useState<'postgres' | 'mysql' | 'sqlite'>('postgres');
-  const [f, setF] = useState({ host: 'localhost', port: '', user: '', password: '', database: '', schema: '', ssl: false });
+  const [f, setF] = useState({ host: 'localhost', port: '', user: '', password: '', database: '', schema: '', ssl: false, sslInsecure: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<IntrospectResult | null>(null);
@@ -38,7 +38,7 @@ export function LiveDbForm({ done, cancel }: CustomApi<Picked>) {
     setBusy(true);
     setError('');
     try {
-      const r = await api.introspectDb({ dialect: dialect as 'postgres' | 'mysql', host: f.host.trim(), ...(f.port ? { port: Number(f.port) } : {}), user: f.user, ...(f.password ? { password: f.password } : {}), database: f.database.trim(), ssl: f.ssl, ...(f.schema ? { schema: f.schema.trim() } : {}) });
+      const r = await api.introspectDb({ dialect: dialect as 'postgres' | 'mysql', host: f.host.trim(), ...(f.port ? { port: Number(f.port) } : {}), user: f.user, ...(f.password ? { password: f.password } : {}), database: f.database.trim(), ssl: f.ssl, ...(f.ssl && f.sslInsecure ? { sslInsecure: true } : {}), ...(f.schema ? { schema: f.schema.trim() } : {}) });
       setF((x) => ({ ...x, password: '' })); // the password lived in this form only; it is not kept after the connection
       setName(f.database.trim() || 'Database');
       setResult(r);
@@ -85,6 +85,7 @@ export function LiveDbForm({ done, cancel }: CustomApi<Picked>) {
           <label className="dialog-field" htmlFor={`${id}-d`}><span>{tr('Database')}</span><input id={`${id}-d`} value={f.database} onChange={(e) => set('database', e.target.value)} /></label>
           <label className="dialog-field" htmlFor={`${id}-s`}><span>{tr('Schema')}</span><input id={`${id}-s`} placeholder={dialect === 'postgres' ? 'public' : tr('(the database)')} value={f.schema} onChange={(e) => set('schema', e.target.value)} /></label>
           <label className="prop-check"><input type="checkbox" checked={f.ssl} onChange={(e) => set('ssl', e.target.checked)} /> {tr('Use TLS')}</label>
+          {f.ssl && <label className="prop-check" title={tr('Less secure: the connection is encrypted but the server is not authenticated.')}><input type="checkbox" checked={f.sslInsecure} onChange={(e) => set('sslInsecure', e.target.checked)} /> {tr('Do not verify the server certificate (self-signed)')} <span className="muted">{tr('Less secure: the connection is encrypted but the server is not authenticated.')}</span></label>}
         </div>
       )}
       {error && <p className="er-warn" role="alert">{error}</p>}

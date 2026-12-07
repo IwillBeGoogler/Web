@@ -8,6 +8,7 @@ import { Bio } from "@/contexts/preferences/ui/BionicText";
 import { timeAgo } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Bone, Loading } from "@/shared/ui/states";
 import { toast } from "@/shared/ui/toast";
 import { commentsQuery, useComment, useDeleteComment, useEditComment, useLikeComment } from "../application/hooks";
@@ -183,7 +184,9 @@ function Item({ c, postId, depth = 0, n, onReport }: { c: CommentNode; postId: n
               type="button"
               aria-label="Delete response"
               className={`${keyCls} size-8 justify-center px-0 hover:text-danger`}
-              onClick={() => confirm("Delete this response?") && del.mutate(c.id, { onError: toast.error })}
+              onClick={async () =>
+                (await confirm({ title: "Delete this response?", confirmLabel: "Delete", danger: true })) && del.mutate(c.id, { onError: toast.error })
+              }
             >
               <Trash2Icon className="size-3.5" aria-hidden />
             </button>

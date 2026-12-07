@@ -7,6 +7,7 @@ import { postPath } from "@/contexts/reading/domain/post";
 import { useHead } from "@/shared/head";
 import { useT } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState, Loading } from "@/shared/ui/states";
 import { toast } from "@/shared/ui/toast";
@@ -84,8 +85,8 @@ export function ChallengePage({ id }: { id: number }) {
             size="sm"
             className="text-danger"
             loading={remove.isPending}
-            onClick={() =>
-              confirm(t("challenge.confirmDelete", { title: c.title })) &&
+            onClick={async () =>
+              (await confirm({ title: t("challenge.confirmDelete", { title: c.title }), confirmLabel: t("challenge.delete"), danger: true })) &&
               remove.mutate(c.id, { onSuccess: () => void nav({ to: "/challenges" }), onError: toast.error })
             }
           >

@@ -9,14 +9,14 @@ import { Wordmark } from "@/app/layout/Logo";
 import { track } from "@/shared/analytics";
 import { publicConfigQuery } from "@/shared/config";
 import { useT } from "@/shared/i18n";
-import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Field, inputCls as input, PasswordInput as Password, ServerError } from "@/shared/ui/form";
 import { Lens } from "@/shared/ui/modal";
 import { Turnstile } from "@/shared/ui/turnstile";
 import { authDialog, useAuthDialog } from "../application/authDialog";
-import { useLogin, useLoginMfa, useRegister } from "../application/session";
-import { type LoginInput, loginInputSchema, mfaInputSchema, type RegisterInput, registerInputSchema } from "../domain/account";
+import { useLogin, useRegister } from "../application/session";
+import { type LoginInput, loginInputSchema, type RegisterInput, registerInputSchema } from "../domain/account";
+import { MfaForm } from "./MfaForm";
 import { markSsoStarted } from "./SsoCallback";
 
 const GoogleLogo = () => (
@@ -61,31 +61,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
   const t = useT();
   const [mfa, setMfa] = useState<string | null>(null);
   const login = useLogin();
-  const verify = useLoginMfa();
   const f = useForm<LoginInput>({ resolver: zodResolver(loginInputSchema), defaultValues: { login: "", password: "" } });
-  const m = useForm<{ code: string }>({ resolver: zodResolver(mfaInputSchema), defaultValues: { code: "" } });
-  if (mfa)
-    return (
-      <form noValidate className="space-y-4" onSubmit={m.handleSubmit((v) => verify.mutate({ mfaToken: mfa, code: v.code }, { onSuccess: onDone }))}>
-        <ServerError error={verify.error} />
-        <Field label={t("auth.code")} error={m.formState.errors.code?.message} hint={t("auth.mfaHint")}>
-          {(a) => (
-            <input
-              {...a}
-              className={cn(input, "h-9 font-mono text-[20px] tracking-[0.4em] tabular-nums")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-              {...m.register("code")}
-            />
-          )}
-        </Field>
-        <Button type="submit" size="lg" className="w-full justify-between" loading={verify.isPending}>
-          {t("auth.verify")}
-          <ArrowRightIcon className="size-4" aria-hidden />
-        </Button>
-      </form>
-    );
+  if (mfa) return <MfaForm mfaToken={mfa} onDone={onDone} />;
   return (
     <form
       noValidate

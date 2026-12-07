@@ -55,8 +55,18 @@ function loadTagManager(id: string) {
   pushPageView(location.pathname);
 }
 
+/**
+ * Analytics-safe form of a URL or path: the diagram share token (/d/s/<token>) becomes a placeholder, and the query
+ * string and fragment (reset/verify/unsubscribe/invite secrets) are dropped. Returns a path starting with "/".
+ */
+export function redactPath(urlOrPath: string): string {
+  const path = urlOrPath.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, "").split(/[?#]/)[0] ?? "";
+  return (path.startsWith("/") ? path : `/${path}`).replace(/^(\/d\/s\/)[^/]+/, "$1:token");
+}
+
 function pushPageView(path: string) {
-  window.dataLayer?.push({ event: "page_view", page_path: path, page_location: location.href, page_title: document.title });
+  const page_path = redactPath(path);
+  window.dataLayer?.push({ event: "page_view", page_path, page_location: location.origin + page_path, page_title: document.title });
 }
 
 /** Turns Tag Manager on while the visitor has accepted "all" and the deployment sets GTM_CONTAINER_ID. */
@@ -85,6 +95,7 @@ export function track(e: AnalyticsEvent, send: typeof fetch = (...a) => fetch(..
   if (tok) headers.Authorization = `Bearer ${tok.token}`;
   const body = JSON.stringify({
     ...e,
+    ...(e.name === "page_view" ? { path: redactPath(e.path) } : {}),
     visitor,
     lang: i18n.get(),
     referrer: e.name === "page_view" && typeof document !== "undefined" ? document.referrer : "",

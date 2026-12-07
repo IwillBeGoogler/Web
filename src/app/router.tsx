@@ -18,6 +18,7 @@ import { feedbackDialog } from "@/contexts/engagement/application/feedbackDialog
 import { useLiveNotifications } from "@/contexts/engagement/application/realtime";
 import { errorDetails } from "@/contexts/engagement/domain/feedback";
 import { adopted } from "@/contexts/publishing/application/adopted";
+import { ConfirmHost } from "@/shared/ui/confirm";
 import "@/contexts/preferences/application/store";
 import { startActiveTime, track } from "@/shared/analytics";
 import { tokens } from "@/shared/api";
@@ -226,6 +227,7 @@ const root = createRootRouteWithContext<{ queryClient: QueryClient }>()({
       <Live />
       <Dock />
       <CookieBanner />
+      <ConfirmHost />
       <AppToaster />
     </>
   ),

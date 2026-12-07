@@ -4,6 +4,7 @@ import { useMe } from "@/contexts/identity/application/session";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { inputBoxCls } from "@/shared/ui/form";
 import { toast } from "@/shared/ui/toast";
 import { useChallengeMutations } from "../application/hooks";
@@ -46,8 +47,8 @@ export function ChallengeActions({ challenge: c }: { challenge: ChallengeDetail 
           loading={copy.isPending}
           onClick={() =>
             signedIn(
-              () =>
-                confirm(t("challenge.confirmCopy", { title: c.title })) &&
+              async () =>
+                (await confirm(t("challenge.confirmCopy", { title: c.title }))) &&
                 copy.mutate(
                   { id: c.id, timezone: localTimezone() },
                   { onSuccess: (made) => void nav({ to: "/challenges/$id", params: { id: String(made.id) } }), onError: toast.error },

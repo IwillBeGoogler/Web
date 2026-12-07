@@ -4,6 +4,7 @@ import { ShapesIcon, SigmaIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HtmlBlock } from "@/contexts/reading/ui/HtmlBlock";
 import { useT } from "@/shared/i18n";
+import { prompt } from "@/shared/ui/confirm";
 import { DiagramEmbed, HtmlLive, MathBlock, MathInline } from "./nodes";
 
 const inputs = (e: { event: Event }) =>
@@ -188,8 +189,8 @@ function MathInlineView({ node, updateAttributes, selected }: NodeViewProps) {
       contentEditable={false}
       title={tex}
       aria-label={`${t("rich.math.label")}: ${tex}`}
-      onDoubleClick={() => {
-        const next = window.prompt(t("rich.math.source"), tex);
+      onDoubleClick={async () => {
+        const next = await prompt({ title: t("rich.math.source"), initial: tex });
         if (next?.trim() && !next.includes("$") && !next.includes("\n")) updateAttributes({ tex: next.trim() });
       }}
     >

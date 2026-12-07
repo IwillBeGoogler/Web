@@ -77,11 +77,12 @@ describe("http client", () => {
     server.use(
       http.post(api("/auth/refresh"), async ({ request }) => {
         refreshes++;
-        // the stored refresh token goes in the body, no bearer
+        // a legacy stored refresh token goes in the body once (migration), with the cookie header, no bearer
         expect(request.headers.get("authorization")).toBeNull();
+        expect(request.headers.get("x-refresh-transport")).toBe("cookie");
         expect(await request.json()).toEqual({ refresh_token: "r1" });
         return HttpResponse.json({
-          data: { access_token: "t2", expires_at: "2030-01-01T00:00:00Z", refresh_token: "r2", refresh_expires_at: "2030-02-01T00:00:00Z" },
+          data: { access_token: "t2", expires_at: "2030-01-01T00:00:00Z", refresh_expires_at: "2030-02-01T00:00:00Z" },
         });
       }),
       http.get(api("/a"), ({ request }) =>
@@ -93,12 +94,7 @@ describe("http client", () => {
     expect(a).toEqual({ ok: 1 });
     expect(b).toEqual({ ok: 1 });
     expect(refreshes).toBe(1);
-    expect(tokens.get()).toEqual({
-      token: "t2",
-      expiresAt: "2030-01-01T00:00:00Z",
-      refreshToken: "r2",
-      refreshExpiresAt: "2030-02-01T00:00:00Z",
-    });
+    expect(tokens.get()).toEqual({ token: "t2", expiresAt: "2030-01-01T00:00:00Z" });
   });
 
   it("clears the session when refresh fails", async () => {

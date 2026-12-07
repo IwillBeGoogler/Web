@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { inputBoxCls } from "@/shared/ui/form";
 import { toast } from "@/shared/ui/toast";
 import { useSavePlan } from "../application/hooks";
@@ -82,8 +83,9 @@ export function PlanDayForm({ challenge: c, days }: { challenge: ChallengeDetail
             id={`${id}-day`}
             className={cn(field, "mt-1")}
             value={d.day}
-            onChange={(e) => {
-              if (!d.dirty || confirm(t("challenge.plan.confirmReplace"))) setDraft(draft(days, Number(e.target.value)));
+            onChange={async (e) => {
+              const day = Number(e.target.value);
+              if (!d.dirty || (await confirm(t("challenge.plan.confirmReplace")))) setDraft(draft(days, day));
             }}
           >
             {Array.from({ length: c.days }, (_, i) => i + 1).map((n) => (
@@ -169,8 +171,9 @@ export function PlanDayForm({ challenge: c, days }: { challenge: ChallengeDetail
             size="sm"
             className="text-danger"
             disabled={save.isPending}
-            onClick={() =>
-              confirm(t("challenge.plan.confirmDeleteDay", { n: d.day })) && put(others(), t("challenge.plan.dayDeleted", { n: d.day }), () => d.day)
+            onClick={async () =>
+              (await confirm({ title: t("challenge.plan.confirmDeleteDay", { n: d.day }), confirmLabel: t("challenge.delete"), danger: true })) &&
+              put(others(), t("challenge.plan.dayDeleted", { n: d.day }), () => d.day)
             }
           >
             {t("challenge.plan.deleteDay")}

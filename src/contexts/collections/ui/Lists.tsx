@@ -10,6 +10,7 @@ import { Bio } from "@/contexts/preferences/ui/BionicText";
 import { PostCard } from "@/contexts/reading/ui/PostCard";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Field, inputCls, ServerError } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState } from "@/shared/ui/states";
@@ -196,7 +197,10 @@ export function ListPage({ slug }: { slug: string }) {
             variant="ghost"
             size="sm"
             className="text-danger"
-            onClick={() => confirm("Delete this list? Stories stay.") && remove.mutate(l.slug, { onSuccess: () => nav({ to: "/me/library" }) })}
+            onClick={async () =>
+              (await confirm({ title: "Delete this list?", message: "Stories stay.", confirmLabel: "Delete", danger: true })) &&
+              remove.mutate(l.slug, { onSuccess: () => nav({ to: "/me/library" }) })
+            }
           >
             Delete
           </Button>

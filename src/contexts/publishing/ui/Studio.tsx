@@ -10,6 +10,7 @@ import { nextPageRequest, type PageRequest } from "@/shared/http";
 import { cn } from "@/shared/lib/cn";
 import { compact, shortDate } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Field, inputCls, ServerError } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState } from "@/shared/ui/states";
@@ -96,8 +97,8 @@ function StoryRow({ p, pinned }: { p: Post; pinned: boolean }) {
             <DropdownMenu.Separator className="my-1 h-px bg-line" />
             <DropdownMenu.Item
               className={cn(item, "text-danger")}
-              onSelect={() =>
-                confirm(`Delete “${p.title}”? This can't be undone.`) &&
+              onSelect={async () =>
+                (await confirm({ title: `Delete “${p.title}”?`, message: "This can't be undone.", confirmLabel: "Delete", danger: true })) &&
                 del.mutate(p.id, {
                   onSuccess: () => toast.ok("Story deleted"),
                   onError: toast.error,

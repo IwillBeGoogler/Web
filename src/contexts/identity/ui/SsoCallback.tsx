@@ -4,18 +4,21 @@ import { useEffect, useState } from "react";
 import { tokens } from "@/shared/api";
 import { useT } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/states";
+import { MfaForm } from "./MfaForm";
 
-/** What /api/auth/oidc/callback put in the URL fragment (never the query, so it is not sent to any server or logged). */
-export function parseSsoFragment(hash: string): { token: string; expiresAt: string; refreshToken?: string; refreshExpiresAt?: string } | { error: string } {
+type SsoFragment = { token: string; expiresAt: string } | { mfaToken: string } | { error: string };
+
+/**
+ * What /api/auth/oauth/{provider}/callback put in the URL fragment (never the query, so it is not sent to any server or logged):
+ * a session, or an mfa_token when the account has two-factor on, or an error code.
+ */
+export function parseSsoFragment(hash: string): SsoFragment {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   const token = p.get("access_token") || p.get("token");
-  const refreshToken = p.get("refresh_token");
-  if (token)
-    return {
-      token,
-      expiresAt: p.get("expires_at") ?? "",
-      ...(refreshToken ? { refreshToken, refreshExpiresAt: p.get("refresh_expires_at") ?? "" } : {}),
-    };
+  // the refresh token never travels in the URL: the API set it as an HttpOnly cookie
+  if (token) return { token, expiresAt: p.get("expires_at") ?? "" };
+  const mfaToken = p.get("mfa_token");
+  if (mfaToken) return { mfaToken };
   return { error: p.get("error") ?? "failed" };
 }
 
@@ -42,7 +45,7 @@ export function takeSsoStarted(now = Date.now()): boolean {
   }
 }
 
-let ssoResult: { hash: string; r: ReturnType<typeof parseSsoFragment> | { error: string } } | null = null;
+let ssoResult: { hash: string; r: SsoFragment } | null = null;
 
 /** Landing page of a single sign-on: store the token like a normal login, scrub it from the address bar, go home. */
 export function SsoCallbackPage() {
@@ -54,19 +57,25 @@ export function SsoCallbackPage() {
     const hash = window.location.hash;
     if (ssoResult?.hash === hash) return ssoResult.r;
     const p = parseSsoFragment(hash);
-    const r = "token" in p && !takeSsoStarted() ? { error: "failed" } : p;
+    const r = ("token" in p || "mfaToken" in p) && !takeSsoStarted() ? { error: "failed" } : p;
     ssoResult = { hash, r };
     return r;
   });
   useEffect(() => {
     window.history.replaceState(null, "", window.location.pathname);
-    if (!("token" in result)) return;
-    const { token, expiresAt, refreshToken, refreshExpiresAt } = result;
-    tokens.set(refreshToken ? { token, expiresAt, refreshToken, refreshExpiresAt: refreshExpiresAt ?? "" } : { token, expiresAt });
+    if (!("token" in result)) return; // a challenge stays until its code is entered
+    tokens.set({ token: result.token, expiresAt: result.expiresAt });
     void qc.invalidateQueries();
     void navigate({ to: "/", replace: true });
   }, [result, qc, navigate]);
   if ("token" in result) return <Loading>{null}</Loading>;
+  if ("mfaToken" in result)
+    return (
+      <main id="main" className="mx-auto max-w-[400px] px-4 py-16 md:py-24">
+        <h1 className="mb-6 font-display text-[26px] leading-8 font-bold tracking-tight">{t("auth.signIn")}</h1>
+        <MfaForm mfaToken={result.mfaToken} onDone={() => void navigate({ to: "/", replace: true })} />
+      </main>
+    );
   const known = result.error === "unverified" ? "unverified" : "failed";
   return (
     <main id="main" className="mx-auto max-w-[400px] px-4 py-16 text-center md:py-24">

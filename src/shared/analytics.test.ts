@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetTracking, startActiveTime, track, useReadTime, useTagManager } from "./analytics";
+import { redactPath, resetTracking, startActiveTime, track, useReadTime, useTagManager } from "./analytics";
 import { tokens } from "./api";
 import { consent } from "./consent";
 
@@ -215,5 +215,25 @@ describe("startActiveTime", () => {
     vi.advanceTimersByTime(1000);
     stop(); // 1 s: below the 3 s floor, not sent
     expect(sent(f)).toEqual([expect.objectContaining({ name: "active_time", value: 90 })]);
+  });
+});
+
+describe("redactPath", () => {
+  it("replaces the share token and drops query and fragment", () => {
+    expect(redactPath("/d/s/abc123")).toBe("/d/s/:token");
+    expect(redactPath("/d/s/abc123/?x=1#frag")).toBe("/d/s/:token/");
+    expect(redactPath("https://x.test/d/s/abc123?a=b#c")).toBe("/d/s/:token");
+    expect(redactPath("/invite#secret")).toBe("/invite");
+    expect(redactPath("/reset-password?token=secret")).toBe("/reset-password");
+    expect(redactPath("/p/hello")).toBe("/p/hello");
+  });
+
+  it("never sends a share token to the first-party endpoint or dataLayer", () => {
+    consent.set("all");
+    const f = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    track({ name: "page_view", path: "/d/s/SECRET" }, f);
+    expect(sent(f)[0]).toMatchObject({ path: "/d/s/:token" });
+    consent.reset();
+    resetTracking();
   });
 });

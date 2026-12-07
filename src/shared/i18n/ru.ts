@@ -1,6 +1,8 @@
 import type { en } from "./en";
 
 export const ru: Record<keyof typeof en, string> = {
+  "dialog.cancel": "Отмена",
+  "dialog.ok": "OK",
   "nav.search": "Поиск",
   "nav.write": "Новый черновик",
   "nav.signIn": "Войти",

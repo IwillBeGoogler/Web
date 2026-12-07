@@ -1,8 +1,10 @@
 import { screen, waitFor } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tokens } from "@/shared/api";
 import { renderRouted } from "@/test/render";
+import { api, server } from "@/test/server";
 import { markSsoStarted, SsoCallbackPage, takeSsoStarted } from "./SsoCallback";
 
 afterEach(() => {
@@ -63,26 +65,37 @@ describe("SsoCallbackPage", () => {
     expect(unverified).not.toBe(failed);
   });
 
-  it("stores refresh_token when provided and handles StrictMode double-init", async () => {
+  it("stores only the access token (the refresh token is a cookie) and handles StrictMode double-init", async () => {
     markSsoStarted();
-    window.history.replaceState(
-      null,
-      "",
-      "/sso#access_token=acc1&expires_at=2030-01-01T00%3A00%3A00Z&refresh_token=ref1&refresh_expires_at=2030-02-01T00%3A00%3A00Z",
-    );
+    window.history.replaceState(null, "", "/sso#access_token=acc1&expires_at=2030-01-01T00%3A00%3A00Z");
     await renderRouted(
       <StrictMode>
         <SsoCallbackPage />
       </StrictMode>,
       { path: "/sso" },
     );
-    await waitFor(() =>
-      expect(tokens.get()).toEqual({
-        token: "acc1",
-        expiresAt: "2030-01-01T00:00:00Z",
-        refreshToken: "ref1",
-        refreshExpiresAt: "2030-02-01T00:00:00Z",
-      }),
+    await waitFor(() => expect(tokens.get()).toEqual({ token: "acc1", expiresAt: "2030-01-01T00:00:00Z" }));
+  });
+
+  it("hands a two-factor challenge to the code form, clears the fragment and signs in after the code", async () => {
+    markSsoStarted();
+    server.use(
+      http.post(api("/auth/login/2fa"), () => HttpResponse.json({ data: { token: "t2", expires_at: "x", user: { id: 1, username: "ali", created_at: "x" } } })),
     );
+    window.history.replaceState(null, "", "/sso#mfa_token=chal");
+    const { user: u, router } = await renderRouted(<SsoCallbackPage />, { path: "/sso" });
+    expect(window.location.hash).toBe("");
+    expect(tokens.get()).toBeNull();
+    await u.type(await screen.findByLabelText("Authentication code"), "123456");
+    await u.click(screen.getByRole("button", { name: "Verify" }));
+    await waitFor(() => expect(tokens.get()?.token).toBe("t2"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+  });
+
+  it("refuses a challenge nobody asked for", async () => {
+    window.history.replaceState(null, "", "/sso#mfa_token=evil");
+    await renderRouted(<SsoCallbackPage />, { path: "/sso" });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Authentication code")).toBeNull();
   });
 });

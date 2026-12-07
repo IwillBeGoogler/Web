@@ -12,6 +12,7 @@ import { postPath } from "@/contexts/reading/domain/post";
 import { cn } from "@/shared/lib/cn";
 import { shortDate } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Field, inputBoxCls, inputCls, ServerError } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
 import { Bone, EmptyState } from "@/shared/ui/states";
@@ -375,7 +376,10 @@ export function MySeries() {
                 variant="ghost"
                 size="sm"
                 className="text-danger"
-                onClick={() => confirm(`Delete “${s.title}”? Its stories stay.`) && remove.mutate(s.slug)}
+                onClick={async () =>
+                  (await confirm({ title: `Delete “${s.title}”?`, message: "Its stories stay.", confirmLabel: "Delete", danger: true })) &&
+                  remove.mutate(s.slug)
+                }
               >
                 Delete
               </Button>

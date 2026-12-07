@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { inputBoxCls } from "@/shared/ui/form";
 import { toast } from "@/shared/ui/toast";
 import { useSavePlan } from "../application/hooks";
@@ -21,8 +22,8 @@ export function PlanUpload({ challenge: c, days }: { challenge: ChallengeDetail;
   const tooFar = parsed?.days.some((d) => d.day > c.days) ?? false;
   const ok = !!parsed?.days.length && !parsed.errors.length && !tooFar;
   // never drop what was typed without asking
-  const replace = (next: string) => {
-    if (!text.trim() || text === next || confirm(t("challenge.plan.confirmReplace"))) setText(next);
+  const replace = async (next: string) => {
+    if (!text.trim() || text === next || (await confirm(t("challenge.plan.confirmReplace")))) setText(next);
   };
   return (
     // closed once there is a plan: readers of the page come for the days

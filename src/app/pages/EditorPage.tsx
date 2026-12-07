@@ -39,6 +39,7 @@ import { type MessageKey, useLang, useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { shortDate } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { inputBoxCls } from "@/shared/ui/form";
 import { Galaxy } from "@/shared/ui/galaxy";
 import { Lens, Modal } from "@/shared/ui/modal";
@@ -805,7 +806,8 @@ export function EditorPage({ id: routeId }: { id?: number }) {
   // the form is read after flushing the visual editor: an edit typed a moment ago still counts
   const unsaved = () => !sameStory(getLatest(), saved);
   useBlocker({
-    shouldBlockFn: () => !leaving.current && unsaved() && !confirm("You have unsaved changes. Leave anyway?"),
+    shouldBlockFn: async () =>
+      !leaving.current && unsaved() && !(await confirm({ title: "You have unsaved changes.", message: "Leave anyway?", confirmLabel: "Leave", danger: true })),
     enableBeforeUnload: () => unsaved(),
   });
 

@@ -46,6 +46,7 @@ rollback() {
 docker run -d --name "$name" --network "$NETWORK" --network-alias "$SERVICE" --restart unless-stopped \
 	--memory "$MEMORY" --cpus "$CPUS" \
 	--read-only --tmpfs /tmp --tmpfs /var/run --tmpfs /var/cache/nginx --tmpfs /etc/nginx/conf.d \
+	--sysctl net.ipv4.ip_unprivileged_port_start=0 \
 	--cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add NET_BIND_SERVICE --cap-add SETGID --cap-add SETUID \
 	--security-opt no-new-privileges:true \
 	--log-driver json-file --log-opt max-size=10m --log-opt max-file=5 \

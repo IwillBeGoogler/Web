@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useT } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { inputBoxCls } from "@/shared/ui/form";
 import { toast } from "@/shared/ui/toast";
 import { useSocialMutations } from "../application/social";
@@ -19,9 +20,9 @@ function PauseForm({ challenge: c }: { challenge: ChallengeDetail }) {
     <form
       noValidate
       className="mt-4 flex flex-wrap items-end gap-3"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (valid && confirm(t("challenge.pause.confirm", { n }))) pause.mutate({ id: c.id, start, days: n }, { onError: toast.error });
+        if (valid && (await confirm(t("challenge.pause.confirm", { n })))) pause.mutate({ id: c.id, start, days: n }, { onError: toast.error });
       }}
     >
       <p className="w-full text-sm">

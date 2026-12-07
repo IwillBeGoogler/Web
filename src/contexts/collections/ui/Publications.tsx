@@ -11,6 +11,7 @@ import { Feed } from "@/contexts/reading/ui/Feed";
 import { cn } from "@/shared/lib/cn";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { confirm } from "@/shared/ui/confirm";
 import { Field, inputBoxCls, inputCls, ServerError } from "@/shared/ui/form";
 import { Modal, Tabs } from "@/shared/ui/modal";
 import { Bone, EmptyState } from "@/shared/ui/states";
@@ -139,7 +140,10 @@ function Members({ pub }: { pub: Publication }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => confirm("Leave this publication?") && m.removeMember.mutate({ slug: pub.slug, u: x.username })}
+                  onClick={async () =>
+                    (await confirm({ title: "Leave this publication?", confirmLabel: "Leave", danger: true })) &&
+                    m.removeMember.mutate({ slug: pub.slug, u: x.username })
+                  }
                 >
                   Leave
                 </Button>
@@ -187,8 +191,8 @@ export function PublicationPage({ slug }: { slug: string }) {
               variant="ghost"
               size="sm"
               className="text-danger"
-              onClick={() =>
-                confirm("Delete this publication? Stories stay with their writers.") &&
+              onClick={async () =>
+                (await confirm({ title: "Delete this publication?", message: "Stories stay with their writers.", confirmLabel: "Delete", danger: true })) &&
                 remove.mutate(p.slug, { onSuccess: () => nav({ to: "/me/publications" }) })
               }
             >

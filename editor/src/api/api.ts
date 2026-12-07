@@ -117,7 +117,7 @@ export function createApi(c: ApiClient) {
     },
 
     // ---- schema tools: reverse-engineer a live database (read-only; the credentials are not stored) ------
-    introspectDb: async (body: { dialect: 'postgres' | 'mysql'; host: string; port?: number; user: string; password?: string; database: string; ssl?: boolean; schema?: string }) =>
+    introspectDb: async (body: { dialect: 'postgres' | 'mysql'; host: string; port?: number; user: string; password?: string; database: string; ssl?: boolean; sslInsecure?: boolean; schema?: string }) =>
       (await c.post<IntrospectResult>('/schema/introspect', body, { timeoutMs: 30000 })).data,
     /** the app's own database schema as SQL DDL (admins only) */
     serverSchemaSql: async (prefix?: string) =>

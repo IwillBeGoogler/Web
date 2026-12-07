@@ -1,5 +1,7 @@
 /** English: the reference dictionary. Every key must exist here. */
 export const en = {
+  "dialog.cancel": "Cancel",
+  "dialog.ok": "OK",
   "nav.search": "Search",
   "nav.write": "New draft",
   "nav.signIn": "Sign in",

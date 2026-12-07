@@ -154,4 +154,21 @@ describe("tokenStore", () => {
       expiresAt: "e3",
     });
   });
+
+  it("storedFrom in cookie mode never keeps a refresh token", () => {
+    expect(storedFrom({ access_token: "a", expires_at: "e", refresh_token: "r", refresh_expires_at: "re" }, { cookie: true })).toEqual({
+      token: "a",
+      expiresAt: "e",
+    });
+  });
+
+  it("reload adopts what another tab stored before its storage event arrived", () => {
+    const f = fakes();
+    f.data.set(KEY, token("old"));
+    const store = createTokenStore(f.storage, f.events);
+    f.data.set(KEY, token("rotated")); // written, event not delivered yet
+    expect(store.get()?.token).toBe("old");
+    expect(store.reload()?.token).toBe("rotated");
+    expect(store.get()?.token).toBe("rotated");
+  });
 });

@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { useSyncExternalStore } from "react";
 import { tokens } from "@/shared/api";
 import { storedFrom } from "@/shared/http/tokenStore";
+import { API_BASE, isSameOriginApi } from "@/shared/http/transport";
 import type { LoginInput, RegisterRequest, Session } from "../domain/account";
 import { accountRepository } from "../infrastructure/accountRepository";
 
@@ -20,7 +21,7 @@ export function useMe() {
 const useStore = () => {
   const qc = useQueryClient();
   return (s: Session) => {
-    tokens.set(storedFrom(s));
+    tokens.set(storedFrom(s, { cookie: isSameOriginApi(API_BASE) }));
     qc.setQueryData(meKey, s.user);
     void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
   };
