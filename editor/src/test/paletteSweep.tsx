@@ -7,6 +7,10 @@ import { useDialogStore } from '../lib/dialogs';
 import { createStoredProject } from '../lib/projects';
 import { blankClass } from '../lib/uml/geometry';
 
+// jsdom has no layout, so the animated zoomTo (palette: "Reset zoom to 100%") leaves a NaN zoom; v13's MiniMap compares its view rects with
+// === (NaN !== NaN), re-renders forever and hits React's update-depth limit. Real browsers never produce a NaN zoom. Remove with a fixed @xyflow/react.
+vi.mock('@xyflow/react', async (orig) => ({ ...(await orig<typeof import('@xyflow/react')>()), MiniMap: () => null }));
+
 const openK = async () => {
   await act(async () => { useUiStore.setState({ commandOpen: false }); });
   await act(async () => { useUiStore.setState({ commandOpen: true }); });
