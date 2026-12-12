@@ -16,7 +16,7 @@ export function extractCode(html: string): {
   html: string;
   hosts: CodeItem[][];
 } {
-  if (typeof DOMParser === "undefined" || !html.includes("language-")) return { html, hosts: [] };
+  if (typeof DOMParser === "undefined" || (!html.includes("language-") && !html.includes("<pre"))) return { html, hosts: [] };
   const root = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstElementChild as HTMLElement;
   const doc = root.ownerDocument;
   const hosts: CodeItem[][] = [];
@@ -40,7 +40,16 @@ export function extractCode(html: string): {
   for (const pre of root.querySelectorAll("pre")) {
     const code = soleCode(pre);
     const lang = code && langOf(code);
-    if (code && lang) swap(pre, [{ lang, code: code.textContent ?? "" }]);
+    const text = code?.textContent ?? "";
+    if (code && lang) swap(pre, [{ lang, code: text }]);
+    // a fence with no language that opens like a diagram is drawn too
+    else if (code && isMermaid(null, text)) swap(pre, [{ lang: "mermaid", code: text }]);
   }
   return { html: root.innerHTML, hosts };
 }
+
+const MERMAID_HEAD =
+  /^\s*(?:(?:flowchart|graph)\s+(?:TD|TB|BT|RL|LR)\b|(?:sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|journey|gitGraph|mindmap|timeline)\s*(?:\n|$))/;
+
+/** A block the reader draws as a Mermaid diagram: fenced as `mermaid`, or fenced with no language and opening like a diagram. */
+export const isMermaid = (lang: string | null | undefined, code: string): boolean => lang === "mermaid" || (!lang && MERMAID_HEAD.test(code));

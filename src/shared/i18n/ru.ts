@@ -463,6 +463,7 @@ export const ru: Record<keyof typeof en, string> = {
   "rich.slash.diagram": "Диаграмма",
   "rich.slash.live": "Анимация",
   "rich.slash.math": "Формула",
+  "rich.slash.mermaid": "Диаграмма Mermaid",
   "rich.math.label": "Формула · TeX",
   "rich.math.remove": "Удалить формулу",
   "rich.math.source": "Исходник TeX",

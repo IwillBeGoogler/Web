@@ -460,6 +460,7 @@ export const en = {
   "rich.slash.diagram": "Diagram",
   "rich.slash.live": "Animation",
   "rich.slash.math": "Formula",
+  "rich.slash.mermaid": "Mermaid diagram",
   "rich.math.label": "Formula · TeX",
   "rich.math.remove": "Remove formula",
   "rich.math.source": "TeX source",

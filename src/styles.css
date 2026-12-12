@@ -1461,6 +1461,16 @@ html.dark .reading-glass .prose-article code {
     max-width: 100%;
     overflow: hidden;
   }
+  /* the drawn preview under a ```mermaid block of the editor */
+  .rich-mermaid {
+    @apply -mt-2 mb-4 overflow-x-auto rounded-sm border border-line p-3 text-center select-none;
+  }
+  .rich-mermaid:empty {
+    display: none;
+  }
+  .rich-mermaid[data-error] {
+    @apply text-left font-mono text-xs text-muted whitespace-pre-wrap;
+  }
   .rich-card[data-selected] {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

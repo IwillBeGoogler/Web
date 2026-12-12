@@ -32,6 +32,7 @@ import { cn } from "@/shared/lib/cn";
 import { toast } from "@/shared/ui/toast";
 import { scanLive } from "./liveScan";
 import { canRoundTrip, newCodeGroup, parseMarkdown, patchEditor, type RichProblem, richExtensions, sameRichDoc, serializeDoc } from "./markdown";
+import { MermaidPreview } from "./mermaidPreview";
 import { safeHref } from "./safeLink";
 import { filterSlash, SLASH_ORDER, type SlashId, slashQuery } from "./slash";
 import { DiagramNode, HtmlLiveNode, MathBlockNode, MathInlineNode } from "./views";
@@ -80,6 +81,7 @@ const LANGS = [
   "json",
   "kotlin",
   "lua",
+  "mermaid",
   "php",
   "python",
   "ruby",
@@ -367,6 +369,14 @@ export default function RichEditor({ value, epoch, onChange, onDiagram, onLossy,
           return insertLive();
         case "math":
           return void c.insertContent({ type: "mathBlock", attrs: { tex: "x^2", oneLine: false } }).run();
+        case "mermaid":
+          return void c
+            .insertContent({
+              type: "codeBlock",
+              attrs: { language: "mermaid" },
+              content: [{ type: "text", text: "flowchart TD\n    A[Start] --> B{Check}\n    B -->|Yes| C[Done]\n    B -->|No| A" }],
+            })
+            .run();
       }
     },
     [insertLive],
@@ -376,14 +386,16 @@ export default function RichEditor({ value, epoch, onChange, onDiagram, onLossy,
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the placeholder text is read once
   const extensions = useMemo(
-    () =>
-      richExtensions({
+    () => [
+      ...richExtensions({
         placeholder: t("rich.placeholder"),
         htmlLive: HtmlLiveNode,
         diagramEmbed: DiagramNode,
         mathBlock: MathBlockNode,
         mathInline: MathInlineNode,
       }),
+      MermaidPreview,
+    ],
     [],
   );
 
