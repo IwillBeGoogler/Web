@@ -58,7 +58,7 @@
     "lib0": "0.2.120",
     "lucide-react": "^1.87.0",
     "mermaid": "11.17.2",
-    "motion": "^14.14.0",
+    "motion": "^15.0.2",
     "mqtt": "5.17.0",
     "perfect-freehand": "1.2.3",
     "qrcode": "^1.5.4",
