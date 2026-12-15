@@ -141,6 +141,8 @@ export const ru: Record<keyof typeof en, string> = {
   "share.menu": "Варианты ссылки",
   "share.full": "Скопировать полную ссылку",
   "share.short": "Скопировать короткую ссылку",
+  "share.shortLabel": "Короткая",
+  "share.fullLabel": "Полная",
   "share.copied": "Ссылка скопирована",
   "share.copyFailed": "Не удалось скопировать ссылку",
   "share.native": "Поделиться статьёй",

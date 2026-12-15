@@ -139,6 +139,8 @@ export const en = {
   "share.menu": "Copy link options",
   "share.full": "Copy full link",
   "share.short": "Copy short link",
+  "share.shortLabel": "Short",
+  "share.fullLabel": "Full",
   "share.copied": "Link copied",
   "share.copyFailed": "Couldn't copy the link",
   "share.native": "Share this story",

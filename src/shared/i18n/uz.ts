@@ -141,6 +141,8 @@ export const uz: Record<keyof typeof en, string> = {
   "share.menu": "Havola variantlari",
   "share.full": "To‘liq havolani nusxalash",
   "share.short": "Qisqa havolani nusxalash",
+  "share.shortLabel": "Qisqa",
+  "share.fullLabel": "To‘liq",
   "share.copied": "Havola nusxalandi",
   "share.copyFailed": "Havolani nusxalab bo‘lmadi",
   "share.native": "Maqolani ulashish",

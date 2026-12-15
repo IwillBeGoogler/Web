@@ -1,5 +1,6 @@
 import { LinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { type Post, postPath, shortPath } from "@/contexts/reading/domain/post";
 import { useT } from "@/shared/i18n";
 import { toast } from "@/shared/ui/toast";
@@ -20,6 +21,7 @@ export function ShareMenu({ post }: { post: Post }) {
   const [pos, setPos] = useState({ left: 0, bottom: 0 });
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const full = () => location.origin + postPath(post);
   const short = shortPath(post) ? location.origin + shortPath(post) : "";
@@ -62,7 +64,8 @@ export function ShareMenu({ post }: { post: Post }) {
       onMouseEnter={() => later(true, OPEN_DELAY)}
       onMouseLeave={() => later(false, CLOSE_DELAY)}
       onBlur={(e) => {
-        if (!wrap.current?.contains(e.relatedTarget as Node | null)) reveal(false);
+        const to = e.relatedTarget as Node | null;
+        if (!wrap.current?.contains(to) && !menu.current?.contains(to)) reveal(false);
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -87,23 +90,31 @@ export function ShareMenu({ post }: { post: Post }) {
           {t("share.copyLink")}
         </span>
       </button>
-      {open ? (
-        <div
-          role="menu"
-          aria-label={t("share.menu")}
-          style={{ left: pos.left, bottom: pos.bottom }}
-          className="fixed z-40 flex min-w-48 flex-col rounded-[var(--radius-md)] border border-line-strong bg-card p-1 shadow-[3px_3px_0_0_var(--fg)]"
-        >
-          <button type="button" role="menuitem" className="key justify-start" onClick={() => copy(full())}>
-            {t("share.full")}
-          </button>
-          {short ? (
-            <button type="button" role="menuitem" className="key justify-start" onClick={() => copy(short)}>
-              {t("share.short")}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      {open
+        ? createPortal(
+            <div
+              ref={menu}
+              role="menu"
+              aria-label={t("share.menu")}
+              style={{ left: pos.left, bottom: pos.bottom }}
+              className="fixed z-50 flex min-w-40 flex-col rounded-[var(--radius-md)] border border-line-strong bg-card p-1 shadow-[3px_3px_0_0_var(--fg)]"
+              onMouseEnter={() => later(true, 0)}
+              onMouseLeave={() => later(false, CLOSE_DELAY)}
+            >
+              {short ? (
+                <button type="button" role="menuitem" aria-label={t("share.short")} className="key justify-between gap-4" onClick={() => copy(short)}>
+                  <span className="tracking-[0.08em] uppercase">{t("share.shortLabel")}</span>
+                  <span className="text-muted">{shortPath(post)}</span>
+                </button>
+              ) : null}
+              <button type="button" role="menuitem" aria-label={t("share.full")} className="key justify-between gap-4" onClick={() => copy(full())}>
+                <span className="tracking-[0.08em] uppercase">{t("share.fullLabel")}</span>
+                <span className="text-muted">/@…</span>
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
