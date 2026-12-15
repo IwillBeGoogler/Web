@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CloudOffIcon, DownloadIcon, FileQuestionIcon, LinkIcon, MessageSquareIcon, PencilIcon } from "lucide-react";
+import { CloudOffIcon, DownloadIcon, FileQuestionIcon, MessageSquareIcon, PencilIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChallengeBadge } from "@/contexts/challenges/ui/ChallengeBadge";
 import { Highlighter, HighlightsPanel } from "@/contexts/collections/ui/Highlights";
@@ -20,6 +20,7 @@ import { readingRepository } from "@/contexts/reading/infrastructure/readingRepo
 import { ArticleBody } from "@/contexts/reading/ui/ArticleBody";
 import { ArticleToc } from "@/contexts/reading/ui/ArticleToc";
 import { LangSwitch } from "@/contexts/reading/ui/LangSwitch";
+import { ShareMenu } from "@/contexts/reading/ui/ShareMenu";
 import { TopicChips } from "@/contexts/reading/ui/TopicChips";
 import { useReadTime } from "@/shared/analytics";
 import { useHead } from "@/shared/head";
@@ -73,17 +74,7 @@ function ActionDeck({ post, lang, onResponses }: { post: Post; lang: string; onR
           </span>
         </Link>
       ) : null}
-      <button
-        type="button"
-        className="key"
-        aria-label="Copy link"
-        onClick={() => navigator.clipboard?.writeText(location.href).then(() => toast.ok("Link copied"), toast.error)}
-      >
-        <LinkIcon className="size-4" aria-hidden strokeWidth={1.5} />
-        <span aria-hidden className="hidden tracking-[0.08em] uppercase sm:inline">
-          Copy link
-        </span>
-      </button>
+      <ShareMenu post={post} />
       <button type="button" className="key" aria-label="Download as Markdown" onClick={() => downloadMarkdown(post, lang)}>
         <DownloadIcon className="size-4" aria-hidden strokeWidth={1.5} />
         <span aria-hidden className="hidden tracking-[0.08em] uppercase sm:inline">

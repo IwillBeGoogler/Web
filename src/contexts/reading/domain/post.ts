@@ -17,6 +17,7 @@ export const postSchema = z.object({
   title: z.string(),
   subtitle: z.string().default(""),
   slug: z.string(),
+  short_code: z.string().optional(),
   status: z.string(),
   lang: z.string().default("uz"),
   languages: z
@@ -68,6 +69,9 @@ export const translationSchema = z.object({
   updated_at: z.string(),
 });
 export type Translation = z.infer<typeof translationSchema>;
+
+/** "/s/<code>": the short link the server redirects to the story; "" until the post has a code. */
+export const shortPath = (p: { short_code?: string }) => (p.short_code ? `/s/${p.short_code}` : "");
 
 /** "/@author/slug"; anonymous posts fall back to /p/slug. */
 export const postPath = (p: { author: string; slug: string }) => (p.author ? `/@${p.author}/${p.slug}` : `/p/${p.slug}`);

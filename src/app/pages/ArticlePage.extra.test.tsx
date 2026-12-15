@@ -98,6 +98,7 @@ describe("ArticlePage extras", () => {
     expect(await screen.findByText("Next story")).toBeInTheDocument();
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await user.click(screen.getByRole("button", { name: "Copy link" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Copy full link" }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     await user.click(screen.getByRole("button", { name: /^Discussion, 2/ }));
   });
@@ -107,6 +108,7 @@ describe("ArticlePage extras", () => {
     const btn = await screen.findByRole("button", { name: "Copy link" });
     Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("no")) }, configurable: true });
     await user.click(btn);
+    await user.click(await screen.findByRole("menuitem", { name: "Copy full link" }));
   });
 
   it("copy link no-ops without clipboard", async () => {
@@ -114,6 +116,7 @@ describe("ArticlePage extras", () => {
     const btn = await screen.findByRole("button", { name: "Copy link" });
     Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
     await user.click(btn);
+    await user.click(await screen.findByRole("menuitem", { name: "Copy full link" }));
   });
 
   it("applies bionic html when pref on", async () => {
