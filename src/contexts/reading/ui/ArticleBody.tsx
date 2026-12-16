@@ -2,10 +2,12 @@ import { type Ref, useId, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { createPortal } from "react-dom";
 import { bionicDom, clearBionic } from "@/contexts/preferences/ui/bionic";
 import { extractCode } from "../domain/codeBlocks";
+import { extractDiagrams } from "../domain/diagramBlocks";
 import { clearTerms, markTerms, type Term } from "../domain/glossary";
 import { extractLive } from "../domain/liveBlocks";
 import { typesetMath } from "../domain/math";
 import { CodeTabs } from "./CodeTabs";
+import { DiagramBlockView } from "./DiagramBlockView";
 import { HtmlBlock } from "./HtmlBlock";
 import { TermTooltip } from "./TermTooltip";
 
@@ -33,20 +35,24 @@ export function ArticleBody({
     html: markup,
     blocks,
     codes,
+    diagrams,
   } = useMemo(() => {
     const live = extractLive(typesetMath(html));
-    const code = extractCode(live.html);
-    return { html: code.html, blocks: live.blocks, codes: code.hosts };
+    const dia = extractDiagrams(live.html);
+    const code = extractCode(dia.html);
+    return { html: code.html, blocks: live.blocks, codes: code.hosts, diagrams: dia.blocks };
   }, [html]);
   const el = useRef<HTMLDivElement | null>(null);
   const [hosts, setHosts] = useState<(Element | null)[]>([]);
   const [codeHosts, setCodeHosts] = useState<(Element | null)[]>([]);
+  const [diagramHosts, setDiagramHosts] = useState<(Element | null)[]>([]);
   // the host divs exist only after the markup is in the DOM
   // biome-ignore lint/correctness/useExhaustiveDependencies: markup is what replaces the hosts
   useLayoutEffect(() => {
     setHosts(blocks.map((_, i) => el.current?.querySelector(`[data-live="${i}"]`) ?? null));
     setCodeHosts(codes.map((_, i) => el.current?.querySelector(`[data-code="${i}"]`) ?? null));
-  }, [markup, blocks, codes]);
+    setDiagramHosts(diagrams.map((_, i) => el.current?.querySelector(`[data-diagram="${i}"]`) ?? null));
+  }, [markup, blocks, codes, diagrams]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: markup is what replaces the text nodes being marked
   useLayoutEffect(() => {
     const root = el.current;
@@ -82,6 +88,10 @@ export function ArticleBody({
       {codeHosts.map((host, i) => {
         const items = codes[i];
         return host && items ? createPortal(<CodeTabs items={items} />, host, `${markup.length}-c${i}`) : null;
+      })}
+      {diagramHosts.map((host, i) => {
+        const b = diagrams[i];
+        return host && b ? createPortal(<DiagramBlockView block={b} />, host, `${markup.length}-d${i}`) : null;
       })}
     </>
   );

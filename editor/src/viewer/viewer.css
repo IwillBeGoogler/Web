@@ -1,0 +1,146 @@
+/*
+ * Light read-only viewer. Colours come from the HOST's CSS variables (Web: --surface, --surface-2, --fg, --muted, --line,
+ * --accent, --on-accent), with neutral fallbacks so it also renders on a bare page. Same idea as embed/theme.css, minus the editor tokens.
+ */
+.vw {
+  --vw-bg: var(--surface, #ffffff);
+  --vw-panel: var(--surface-2, #f4f5f8);
+  --vw-fg: var(--fg, #14161f);
+  --vw-muted: var(--muted, #5b6072);
+  --vw-line: var(--line, #d8dbe4);
+  --vw-accent: var(--accent, #2f6fdb);
+  --vw-on-accent: var(--on-accent, #ffffff);
+  --vw-radius: var(--radius-sm, 10px);
+  position: relative;
+  width: 100%;
+  background: var(--vw-bg);
+  color: var(--vw-fg);
+  border: 1px solid var(--vw-line);
+  border-radius: var(--vw-radius);
+  overflow: hidden;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  box-sizing: border-box;
+}
+.vw[data-theme='dark'] {
+  --vw-bg: var(--surface, #0a0c1c);
+  --vw-panel: var(--surface-2, #11142b);
+  --vw-fg: var(--fg, #eceeff);
+  --vw-muted: var(--muted, #9aa0c0);
+  --vw-line: var(--line, #2a2f52);
+}
+.vw *, .vw *::before, .vw *::after { box-sizing: border-box; }
+.vw-fig { margin: 0; }
+.vw-caption { margin: 8px 2px 0; font-size: 0.875rem; color: var(--vw-muted); }
+.vw-box { position: relative; width: 100%; }
+.vw.vw-full { position: fixed; inset: 0; z-index: 2147483000; border-radius: 0; border: 0; height: 100% !important; aspect-ratio: auto !important; }
+
+.vw-skel { position: absolute; inset: 0; background: linear-gradient(90deg, var(--vw-panel), color-mix(in srgb, var(--vw-fg) 8%, var(--vw-panel)), var(--vw-panel)); background-size: 200% 100%; animation: vw-shimmer 1.4s linear infinite; }
+@keyframes vw-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.vw-error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; background: var(--vw-panel); }
+.vw-error p { margin: 0; }
+
+.vw-stage { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; }
+.vw-stage[data-active='true'] { touch-action: none; }
+.vw .react-flow { background: var(--vw-bg); --xy-background-color: var(--vw-bg); }
+.vw .react-flow__pane { cursor: default; }
+.vw-stage[data-active='true'] .react-flow__pane { cursor: grab; }
+.vw .react-flow__attribution { background: transparent; left: 0; right: auto; }
+
+.vw-controls { position: absolute; right: 8px; top: 8px; z-index: 5; display: flex; flex-direction: row; gap: 6px; }
+.vw-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--vw-fg); background: var(--vw-panel); border: 1px solid var(--vw-line); border-radius: var(--vw-radius); cursor: pointer; }
+.vw-btn:hover { border-color: var(--vw-accent); }
+.vw-btn:focus-visible, .vw-stage:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+.vw-btn.vw-primary { background: var(--vw-accent); color: var(--vw-on-accent); border-color: var(--vw-accent); }
+.vw-full .vw-controls { right: 64px; }
+.vw-close { position: absolute; top: 8px; right: 8px; z-index: 6; }
+
+.vw-hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 5; padding: 6px 12px; border-radius: 999px; font-size: 0.8125rem; color: var(--vw-on-accent); background: color-mix(in srgb, var(--vw-fg) 85%, transparent); pointer-events: none; transition: opacity 0.2s; }
+.vw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.vw-node { width: 100%; text-shadow: none; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; text-align: center; font-size: 0.8125rem; line-height: 1.25; color: var(--vw-fg); background: var(--vw-panel); border: 1.5px solid var(--vw-fg); overflow: hidden; }
+.vw-node b { font-weight: 600; }
+.vw-node small { color: inherit; opacity: 0.7; font-size: 0.6875rem; }
+.vw-node--ellipse { border-radius: 50%; }
+.vw-node--rounded, .vw-node--icon { border-radius: 10px; }
+.vw-node--cylinder { border-radius: 50% / 14%; }
+.vw-node--diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border: 0; }
+.vw-node--group { align-items: flex-start; justify-content: flex-start; background: color-mix(in srgb, var(--vw-fg) 4%, transparent); border-style: dashed; border-color: var(--vw-line); border-radius: 12px; }
+.vw-node--text, .vw-node--sticky { background: transparent; border-color: transparent; }
+.vw-node--sticky { background: #fff4a8; color: #14161f; border-radius: 2px; }
+.vw-edge-label { fill: var(--vw-fg); font-size: 11px; }
+.vw-edge-label-bg { fill: var(--vw-bg); }
+
+/* hover / focus highlight */
+.vw-node, .vw-edge, .vw-edge-pill { transition: opacity 0.15s; }
+.vw-node--ix { cursor: pointer; pointer-events: all; }
+.vw-node--ix:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+.vw-node.vw-sel { box-shadow: 0 0 0 2px var(--vw-accent); }
+.vw-dim[data-src='focus'] { opacity: 0.35; }
+@media (hover: hover) {
+  .vw-dim[data-src='hover'] { opacity: 0.35; }
+  .vw-node--ix.vw-hl[data-src='hover'] { border-color: var(--vw-accent); }
+}
+
+/* info panel: right side on desktop, bottom sheet on phones */
+.vw-panel { position: absolute; z-index: 7; top: 60px; right: 8px; bottom: 8px; width: min(320px, 45%); overflow: auto; padding: 12px 14px; background: var(--vw-bg); color: var(--vw-fg); border: 1px solid var(--vw-line); border-radius: var(--vw-radius); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); font-size: 0.875rem; }
+.vw-full .vw-panel { top: 64px; }
+.vw-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.vw-panel-title { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.vw-panel-close { flex: none; min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; }
+.vw-panel-body { margin: 8px 0 0; }
+.vw-panel-body dt { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vw-muted); margin-top: 8px; }
+.vw-panel-body dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vw-panel-sub { margin: 14px 0 4px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vw-muted); }
+.vw-panel-conns { margin: 0; padding-left: 18px; }
+.vw-panel-conns li { margin: 2px 0; overflow-wrap: anywhere; }
+
+/* legend */
+.vw-legend { position: absolute; z-index: 5; left: 8px; bottom: 30px; max-width: 60%; display: flex; flex-direction: column-reverse; align-items: flex-start; }
+.vw-legend-chip { min-height: 32px; padding: 0 12px; font: inherit; font-size: 0.75rem; color: var(--vw-fg); background: var(--vw-panel); border: 1px solid var(--vw-line); border-radius: 999px; cursor: pointer; }
+.vw-legend-chip:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+.vw-legend-list { list-style: none; margin: 0 0 6px; padding: 8px 10px; background: var(--vw-bg); border: 1px solid var(--vw-line); border-radius: var(--vw-radius); font-size: 0.75rem; }
+.vw-legend-list li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.vw-swatch { width: 16px; height: 12px; flex: none; background: var(--vw-panel); border: 1.5px solid var(--vw-fg); border-radius: 3px; }
+.vw-swatch--ellipse { border-radius: 50%; }
+.vw-swatch--cylinder { border-radius: 50% / 25%; }
+.vw-swatch--diamond { transform: rotate(45deg) scale(0.8); }
+
+/* step-through */
+.vw-steps { position: absolute; z-index: 6; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(480px, calc(100% - 16px)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.vw-steps > * { pointer-events: auto; }
+.vw-steps[data-on='false'] { width: auto; bottom: 8px; left: auto; right: 8px; transform: none; align-items: flex-end; }
+.vw-steps-start { font-size: 0.875rem; }
+.vw-steps-bar { display: flex; align-items: center; gap: 6px; }
+.vw-steps-bar .vw-btn:disabled { opacity: 0.4; cursor: default; }
+.vw-steps-count { min-width: 52px; text-align: center; font-size: 0.8125rem; color: var(--vw-fg); background: var(--vw-bg); border: 1px solid var(--vw-line); border-radius: 999px; padding: 4px 8px; }
+.vw-steps-cap { width: 100%; padding: 8px 12px; background: var(--vw-bg); color: var(--vw-fg); border: 1px solid var(--vw-line); border-radius: var(--vw-radius); font-size: 0.875rem; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.vw-steps-cap span { color: var(--vw-muted); }
+.vw-steps-prog { width: 100%; height: 4px; background: var(--vw-line); border-radius: 2px; overflow: hidden; }
+.vw-steps-prog i { display: block; height: 100%; background: var(--vw-accent); transition: width 0.25s; }
+.vw-badge { position: absolute; top: -9px; left: -9px; min-width: 20px; height: 20px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 700; border-radius: 999px; color: var(--vw-fg); background: var(--vw-panel); border: 1.5px solid var(--vw-muted); }
+.vw-badge--on { color: var(--vw-on-accent); background: var(--vw-accent); border-color: var(--vw-accent); }
+.vw-node { position: relative; overflow: visible; }
+.vw-dot { fill: var(--vw-accent); stroke: var(--vw-bg); stroke-width: 2; }
+.vw-legend[data-stepping='true'] .vw-legend-list { display: none; }
+.vw-steps[data-on='true'] ~ .vw-panel { bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vw-steps-prog i { transition: none; }
+  .vw-node, .vw-edge, .vw-edge-pill { transition: none; }
+  .vw-skel { animation: none; }
+  .vw-hint { transition: none; }
+}
+
+/* phones: the inline box is small, so keep only Fit + Fullscreen there (zoom by pinch in fullscreen) */
+@media (min-width: 521px) {
+  .vw-steps[data-on='true']:has(~ .vw-panel) { left: 8px; transform: none; width: min(480px, calc(100% - 352px)); }
+}
+
+@media (max-width: 520px) {
+  .vw-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55%; }
+  .vw-full .vw-panel { top: auto; }
+  .vw-legend[data-stepping='true'] { display: none; }
+  .vw-steps-cap { font-size: 0.8125rem; padding: 6px 10px; }
+  .vw:not(.vw-full) .vw-btn[aria-label='Zoom in'],
+  .vw:not(.vw-full) .vw-btn[aria-label='Zoom out'] { display: none; }
+}

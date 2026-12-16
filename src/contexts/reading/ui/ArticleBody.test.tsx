@@ -94,4 +94,11 @@ describe("ArticleBody", () => {
     expect(container.querySelector("iframe")).toBeNull();
     expect(container.querySelector("p")?.textContent).toBe("plain");
   });
+
+  it("embeds a diagram block as a host for the viewer, without its source text", () => {
+    const html = safeHtml('<p>hi</p><pre><code class="language-diagram">slug: demo</code></pre>');
+    const { container } = render(<ArticleBody html={html} />);
+    expect(container.querySelector("pre")).toBeNull();
+    expect(container.querySelector("[data-diagram]")).not.toBeNull();
+  });
 });

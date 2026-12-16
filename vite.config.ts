@@ -10,6 +10,8 @@ import { scopeDiagramCss } from "./vite/scopeDiagramCss.ts";
 const client = fileURLToPath(new URL("./editor", import.meta.url));
 export const diagramAliases = {
   "@diagram-editor": `${client}/src/embed.tsx`,
+  // light read-only viewer used by ```diagram blocks in articles (no editor, stores or sockets)
+  "@diagram-viewer": `${client}/src/viewer/Viewer.tsx`,
   // starting documents (one table / one class) built with the editor's template pipelines; a small chunk, not the editor
   "@diagram-starter": `${client}/src/embed/starter.ts`,
   // pure TypeScript core of the editor (parsers, lint, layout ...)
