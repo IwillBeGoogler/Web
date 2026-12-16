@@ -18,7 +18,7 @@ const coarsePointer = () => typeof matchMedia === "function" && matchMedia("(poi
 export function ShareMenu({ post }: { post: Post }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ left: 0, bottom: 0 });
+  const [pos, setPos] = useState({ left: 0, bottom: 0, width: 0 });
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export function ShareMenu({ post }: { post: Post }) {
     if (show && btn.current) {
       // fixed, not absolute: the deck scrolls sideways and would clip the menu
       const r = btn.current.getBoundingClientRect();
-      setPos({ left: r.left, bottom: innerHeight - r.top + 6 });
+      setPos({ left: r.left, bottom: innerHeight - r.top + 6, width: r.width });
     }
     setOpen(show);
   };
@@ -96,20 +96,30 @@ export function ShareMenu({ post }: { post: Post }) {
               ref={menu}
               role="menu"
               aria-label={t("share.menu")}
-              style={{ left: pos.left, bottom: pos.bottom }}
-              className="fixed z-50 flex min-w-40 flex-col rounded-[var(--radius-md)] border border-line-strong bg-card p-1 shadow-[3px_3px_0_0_var(--fg)]"
+              style={{ left: pos.left, bottom: pos.bottom, minWidth: pos.width }}
+              className="fixed z-50 flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-md)] border border-line-strong bg-card shadow-lg"
               onMouseEnter={() => later(true, 0)}
               onMouseLeave={() => later(false, CLOSE_DELAY)}
             >
               {short ? (
-                <button type="button" role="menuitem" aria-label={t("share.short")} className="key justify-between gap-4" onClick={() => copy(short)}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={t("share.short")}
+                  className="key w-full justify-center rounded-none"
+                  onClick={() => copy(short)}
+                >
                   <span className="tracking-[0.08em] uppercase">{t("share.shortLabel")}</span>
-                  <span className="text-muted">{shortPath(post)}</span>
                 </button>
               ) : null}
-              <button type="button" role="menuitem" aria-label={t("share.full")} className="key justify-between gap-4" onClick={() => copy(full())}>
+              <button
+                type="button"
+                role="menuitem"
+                aria-label={t("share.full")}
+                className="key w-full justify-center rounded-none"
+                onClick={() => copy(full())}
+              >
                 <span className="tracking-[0.08em] uppercase">{t("share.fullLabel")}</span>
-                <span className="text-muted">/@…</span>
               </button>
             </div>,
             document.body,
